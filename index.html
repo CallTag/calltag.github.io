@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="id" data-type="software" data-radius="soft" data-ground="sage" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CallTag: Identifikasi nomor telepon dan darurat untuk warga Indonesia</title>
+<meta name="description" content="Periksa reputasi nomor telepon, baca laporan komunitas, temukan kontak darurat, dan unduh CallTag untuk Android 8.0 ke atas.">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/integrations/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/calltag.css">
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+
+</head>
+<body>
+<!-- type: software (site-kind software)
+     deal: hero collage, palette Nusantara Teal, type funnel, radius soft, nav nav-mega, footer footer-dark, close close-type, rhythm dark-band, buttons pill, mark wordmark, ground sage, effect silk-folds (hero), moment tidak dipakai: direktori langsung terlihat
+     screens:
+     1. hero (collage, 1H): Identifikasi nomor untuk warga Indonesia · CallTag screening window + 3-step loop · effect silk-folds
+     2. #nomor (app-frame, 1H): Cek nomor telepon dan riwayat laporan warga · live croot.js phone lookup & tag report
+     3. #ancaman (features-2x2, 2H / 2H mobile): Enam kategori ancaman panggilan telepon · notify loop, lanes diagram, live publicStats table, real stack icons
+     4. #darurat (dark-band app-frame, 1H): Hubungi hotline darurat nasional dan posko daerah · 7 national hotlines + local Damkar/Polisi/RS filter · direktori langsung terlihat
+     5. #kanal (tabs-tour, 1H): Kirim pengaduan resmi ke lima instansi negara · 5 click tabs + checklist screens
+     6. #unduh (split-text-left, 1H): Unduh APK CallTag untuk Android · GitHub Releases + screening toggles
+     7. #faq (faq, 1H): FAQ privasi kontak dan pemblokiran · 4 open answers
+     8. footer#contact (footer-dark + close-type, 1H): Periksa nomor asing sebelum mengangkat -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#nomor">Lewati ke pencarian</a>
+    <a class="nav__logo" href="#top"><span class="ct-brand-mark" aria-hidden="true">#</span>CallTag</a>
+    <nav class="nav__links" aria-label="Utama">
+      <div class="nav__item">
+        <a class="nav__link" href="#nomor">Nomor <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Identifikasi</p>
+              <a href="#nomor">Cek nomor telepon<span>Skor risiko dan tag warga</span></a>
+              <a href="#ancaman">Kategori ancaman<span>Enam modus scam Indonesia</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Layanan publik</p>
+              <a href="#darurat">Hotline darurat<span>Direktori nasional dan daerah</span></a>
+              <a href="#kanal">Kanal pengaduan<span>Lima portal resmi negara</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#nomor">
+              <div class="panel">
+                <div class="stage">
+                  <div class="at-corner" style="--ax: 20px; --ay: 20px">
+                    <div class="ui ui-notify" data-ui="notify">
+                      <ul class="ui-notify__list">
+                        <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="5">CT</span><span class="ui-note__text"><span class="ui-note__title">Nomor pinjol diblokir<time>baru</time></span><span class="ui-note__body">+62 812-9988-7766 skor 94</span></span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Deteksi nomor otomatis</span>
+              <span class="t-small muted">Penyaringan lokal di Android</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#ancaman">Ancaman</a></div>
+      <div class="nav__item"><a class="nav__link" href="#darurat">Darurat</a></div>
+      <div class="nav__item"><a class="nav__link" href="#kanal">Pengaduan</a></div>
+      <div class="nav__item"><a class="nav__link" href="#unduh">Unduh</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#nomor">Cek nomor telepon</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 1. HERO (collage) -->
+  <section class="hero hero--collage" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero__grid">
+        <div class="hero__text span-6">
+          <h1 id="hero-h">Identifikasi nomor untuk warga Indonesia</h1>
+          <p class="hero__lead">Periksa reputasi nomor asing dari laporan komunitas. Temukan kontak darurat dan gunakan penyaringan panggilan CallTag di Android.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#nomor">Cek nomor telepon<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--secondary" href="#unduh">Unduh APK CallTag</a>
+          </div>
+          <p class="hero__proof">Untuk Android 8.0 ke atas · Kode sumber terbuka</p>
+        </div>
+        <div class="hero__art span-6 start-7" data-visual data-fx="silk-folds" data-fx-seed="17" role="img" aria-label="Jendela penyaringan panggilan masuk CallTag yang memblokir nomor pinjol ilegal dan kurir APK palsu">
+          <div class="ui ui-panel ly-piece ly-piece--main ct-win" data-visual aria-hidden="true">
+            <div class="ct-win__bar">
+              <span class="ct-win__dots"><i></i><i></i><i></i></span>
+              <span>CallTag Android · Pratinjau panggilan</span>
+            </div>
+            <div class="ct-win__body">
+              <div class="ct-win__side">
+                <span class="is-on"><i></i>Riwayat</span>
+                <span><i></i>Diblokir</span>
+                <span><i></i>Tag warga</span>
+                <span><i></i>Darurat 112</span>
+                <span><i></i>Luring SQLite</span>
+              </div>
+              <div class="ct-win__main">
+                <div class="ct-win__head">
+                  <span class="ct-win__title">Panggilan masuk</span>
+                  <span class="ct-win__pill">Perlindungan aktif</span>
+                </div>
+                <div class="ct-win__rows">
+                  <div class="ct-win__row">
+                    <div><b>+62 812-9988-7766</b><small>#Pinjol &middot; 112 laporan</small></div>
+                    <span class="ct-win__score">94/100</span>
+                    <span class="ct-chip ct-chip--danger">Diblokir</span>
+                  </div>
+                  <div class="ct-win__row">
+                    <div><b>+62 857-1122-3344</b><small>#KurirAPK &middot; 145 laporan</small></div>
+                    <span class="ct-win__score">98/100</span>
+                    <span class="ct-chip ct-chip--danger">Diblokir</span>
+                  </div>
+                  <div class="ct-win__row">
+                    <div><b>+62 811-5715-7157</b><small>Kontak OJK 157</small></div>
+                    <span class="ct-win__score">0/100</span>
+                    <span class="ct-chip">Resmi</span>
+                  </div>
+                  <div class="ct-win__row">
+                    <div><b>+62 813-4455-6677</b><small>#BankPalsu &middot; 71 laporan</small></div>
+                    <span class="ct-win__score">88/100</span>
+                    <span class="ct-chip ct-chip--danger">Diblokir</span>
+                  </div>
+                  <div class="ct-win__row">
+                    <div><b>+62 896-5544-3322</b><small>#Judol &middot; 52 laporan</small></div>
+                    <span class="ct-win__score">62/100</span>
+                    <span class="ct-chip ct-chip--warn">Spam</span>
+                  </div>
+                  <div class="ct-win__row">
+                    <div><b>113</b><small>Pemadam kebakaran</small></div>
+                    <span class="ct-win__score">0/100</span>
+                    <span class="ct-chip">Darurat</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ui ui-panel ly-piece ly-piece--note ct-note" aria-hidden="true" data-ly-steps="700">
+            <div class="ct-note__head">
+              <span class="ct-note__title">Verifikasi +62 812-9988-7766</span>
+              <span class="ct-chip ct-chip--danger" data-step data-step-at="4">Ditolak</span>
+            </div>
+            <div class="ct-note__line" data-step><i>1</i><span>Bukan kontak lokal pengguna</span></div>
+            <div class="ct-note__line" data-step><i>2</i><span>Cocok dengan daftar <b>luring</b></span></div>
+            <div class="ct-note__line" data-step><i class="warn">3</i><span>Terapkan pengaturan <b>proteksi</b></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. APP-FRAME: LIVE PHONE LOOKUP & TAG REPORT -->
+  <section class="section" id="nomor" aria-labelledby="nomor-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-6">
+          <h2 id="nomor-h">Reputasi nomor dari laporan warga.</h2>
+        </div>
+        <div class="span-6 start-7">
+          <p>Ketik nomor seluler dalam format lokal maupun internasional untuk melihat skor risiko, tag komunitas, atau menambahkan laporan baru.</p>
+        </div>
+      </div>
+
+      <div class="ui ui-panel app ct-lookup" data-visual>
+        <div class="app__pane app__pane--list">
+          <div class="ct-pane-head">
+            <span class="ct-pane-title">Pencarian nomor</span>
+            <div class="ct-pane-tools">
+              <span id="backend-connection-pill" class="ct-pill-status">Mode data lokal</span>
+              <button id="btn-toggle-config-bar" type="button" class="ct-mini-btn ct-mini-btn--ghost">Server API</button>
+              <button id="btn-toggle-quick-report" type="button" class="ct-mini-btn ct-mini-btn--ghost">Lapor tag</button>
+            </div>
+          </div>
+
+          <div id="api-config-bar" class="ct-drawer" hidden>
+            <div class="ct-drawer-grid">
+              <input id="config-api-url-input" type="url" class="ct-input ct-mono" placeholder="http://localhost:8080" aria-label="URL Server API CallTag">
+              <input id="config-gh-owner-input" type="text" class="ct-input ct-mono" placeholder="CallTag" aria-label="Organisasi GitHub CallTag">
+            </div>
+            <div>
+              <button id="btn-save-config" type="button" class="ct-mini-btn">Simpan pengaturan server</button>
+            </div>
+          </div>
+
+          <div id="quick-report-panel" class="ct-drawer" hidden>
+            <div class="ct-drawer-grid">
+              <input id="report-phone-input" type="tel" class="ct-input ct-mono" placeholder="+62812..." aria-label="Nomor telepon yang dilaporkan">
+              <input id="report-custom-tag" type="text" class="ct-input" placeholder="Tag identitas penelepon" aria-label="Tag identitas penelepon">
+            </div>
+            <div class="ct-drawer-grid">
+              <select id="report-category-select" class="ct-select" aria-label="Kategori ancaman">
+                <option value="PINJOL_DC">Pinjol Ilegal &amp; Penagih</option>
+                <option value="APK_SNIFFING">Modus Berkas APK</option>
+                <option value="IMPERSONATION">Penyamaran Instansi</option>
+                <option value="JUDOL">Promosi Judi Online</option>
+                <option value="SOCIAL_ENG">Rekayasa Sosial</option>
+                <option value="TELEMARKETING">Telemarketing Agresif</option>
+              </select>
+              <select id="report-method-select" class="ct-select" aria-label="Media panggilan">
+                <option value="CALL">Telepon Seluler</option>
+                <option value="WHATSAPP">WhatsApp</option>
+                <option value="BOTH">Telepon dan WhatsApp</option>
+                <option value="SMS">Pesan SMS</option>
+              </select>
+            </div>
+            <input id="report-comment-input" type="text" class="ct-input" placeholder="Kronologi singkat panggilan" aria-label="Kronologi singkat panggilan">
+            <div>
+              <button id="btn-submit-quick-report" type="button" class="ct-mini-btn">Kirim laporan nomor</button>
+            </div>
+            <div id="quick-report-feedback"></div>
+          </div>
+
+          <div class="ct-search-bar">
+            <input id="lookup-phone-input" type="tel" class="ct-input ct-mono" value="" placeholder="0812-9988-7766" aria-label="Masukkan nomor telepon">
+            <button id="btn-run-lookup" type="button" class="ct-mini-btn">Periksa nomor</button>
+            <div class="ct-search-sub">
+              <span>E.164: <strong id="normalized-e164-preview" class="ct-mono">+62</strong></span>
+              <span>Contoh nomor komunitas</span>
+            </div>
+          </div>
+
+          <div class="ct-sample-list">
+            <button type="button" class="ct-sample-row is-on" data-sample-phone="+6281299887766">
+              <div><strong class="ct-mono">+62 812-9988-7766</strong><span>DC Pinjol Ilegal DanaCepat</span></div>
+              <span class="ct-badge tier-danger">94</span>
+            </button>
+            <button type="button" class="ct-sample-row" data-sample-phone="+6285711223344">
+              <div><strong class="ct-mono">+62 857-1122-3344</strong><span>Penipu Kurir Paket Berkas APK</span></div>
+              <span class="ct-badge tier-danger">98</span>
+            </button>
+            <button type="button" class="ct-sample-row" data-sample-phone="+6281344556677">
+              <div><strong class="ct-mono">+62 813-4455-6677</strong><span>CS Bank BCA Palsu Ubah Tarif</span></div>
+              <span class="ct-badge tier-danger">88</span>
+            </button>
+            <button type="button" class="ct-sample-row" data-sample-phone="+6281157157157">
+              <div><strong class="ct-mono">+62 811-5715-7157</strong><span>WhatsApp Resmi Kontak OJK 157</span></div>
+              <span class="ct-badge">Resmi</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="app__pane app__pane--open">
+          <div id="lookup-result-container" class="ct-result-host" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FEATURES 2x2 (.g2, 2 screens): PROTECTION, PRIVACY DIAGRAM, PUBLIC STATS, OPEN SOURCE -->
+  <section class="section g2 g2m" id="ancaman" aria-labelledby="ancaman-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head section-head--split">
+          <div>
+            <h2 id="ancaman-h">Kategori ancaman di ponsel Anda.</h2>
+          </div>
+          <a class="link" href="#nomor">Coba pencarian nomor</a>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Tolak nomor scam secara otomatis</h3>
+            <p>Atur kategori nomor berisiko yang diblokir di aplikasi Android.</p>
+            <div class="panel" data-visual>
+              <div class="stage">
+                <div class="at-rise fit" style="--fit-max: 380px; --ax: 28px; --ay: 36px; --ay-sm: 16px">
+                  <div class="ui ui-notify" data-ui="notify">
+                    <ul class="ui-notify__list" data-notify-list>
+                      <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="5">DC</span><span class="ui-note__text"><span class="ui-note__title">Pinjol ilegal ditolak<time>baru</time></span><span class="ui-note__body">+62 812-9988-7766 skor 94</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Detail</span></li>
+                      <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="2">AK</span><span class="ui-note__text"><span class="ui-note__title">Kurir APK diblokir<time>4m</time></span><span class="ui-note__body">+62 857-1122-3344</span></span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open span-6">
+            <h3>Saring nomor tanpa unggah kontak</h3>
+            <p>Cocokkan nomor asing dengan SQLite luring tanpa mengunggah daftar kontak.</p>
+            <div class="panel" data-visual>
+              <div class="stage">
+                <div class="at-rise fit" style="--fit-max: 380px; --ax: 28px; --ay: 36px; --ay-sm: 16px">
+                  <div class="ui ui-panel ui-checks ct-privacy">
+                    <div class="ui-checks__head">
+                      <div class="ui-title">Izin aplikasi CallTag</div>
+                      <span class="ui-spacer"></span>
+                      <div class="ui-meta">Izin Android</div>
+                    </div>
+                    <ul class="ui-checks__list">
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Saring panggilan masuk</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Cocokkan di SQLite luring</span></li>
+                      <li class="ui-check is-off"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="M5 5l6 6M11 5l-6 6"/></svg></span><span class="ui-check__label">Baca buku kontak</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Pantau distribusi laporan warga</h3>
+            <p>Statistik publik merangkum enam taksonomi penipuan telepon Indonesia.</p>
+            <div class="panel" data-visual>
+              <div class="stage">
+                <div class="at-rise fit" style="--fit-max: 400px; --ax: 28px; --ay: 32px; --ay-sm: 12px">
+                  <div class="ui ui-panel ct-stats-panel">
+                    <div class="ui-head">
+                      <div class="ui-title">Taksonomi ancaman</div>
+                      <span class="ui-spacer"></span>
+                      <div class="ui-meta ct-mono" id="stat-source-badge">391 laporan</div>
+                    </div>
+                    <div class="ct-stats-summary">
+                      <span><b id="stat-indexed-phones" class="ct-mono">6</b> nomor</span>
+                      <span><b id="stat-scam-blocked" class="ct-mono">4</b> scam</span>
+                      <span><b id="stat-community-reports" class="ct-mono">391</b> laporan</span>
+                    </div>
+                    <ul class="ct-tax-list" id="taxonomy-distribution-grid"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open span-6">
+            <h3>Audit kode sumber terbuka CallTag</h3>
+            <p>Klien Android, skema SQLite, dan layanan Go terbuka di bawah Apache-2.0.</p>
+            <div class="panel" data-visual>
+              <div class="stage">
+                <div class="at-rise fit" style="--fit-max: 390px; --ax: 28px; --ay: 28px; --ay-sm: 12px">
+                  <div class="ui ui-panel ui-apps" data-ui="integrations">
+                    <div class="ui-head">
+                      <div class="ui-title">Komponen CallTag</div>
+                      <span class="ui-spacer"></span>
+                      <div class="ui-meta" data-apps-count>3 modul inti</div>
+                    </div>
+                    <ul class="ui-apps__list">
+                      <li class="ui-app is-on">
+                        <span class="ui-logo ui-logo--sm"><img src="assets/icons/android.svg" alt="Android" width="20" height="20" loading="lazy"></span>
+                        <span class="ui-app__text"><span class="ui-app__name">Android Screening</span><span class="ui-app__sub">API 26 ke atas</span></span>
+                        <span class="ui-app__state"><span class="ui-chip ui-app__on">Aktif</span></span>
+                      </li>
+                      <li class="ui-app is-on">
+                        <span class="ui-logo ui-logo--sm"><img src="assets/icons/sqlite.svg" alt="SQLite" width="20" height="20" loading="lazy"></span>
+                        <span class="ui-app__text"><span class="ui-app__name">SQLite Luring</span><span class="ui-app__sub">Pencocokan nomor lokal</span></span>
+                        <span class="ui-app__state"><span class="ui-chip ui-app__on">Lokal</span></span>
+                      </li>
+                      <li class="ui-app is-on">
+                        <span class="ui-logo ui-logo--sm"><img src="assets/icons/go.svg" alt="Go" width="20" height="20" loading="lazy"></span>
+                        <span class="ui-app__text"><span class="ui-app__name">Server Go gocroot</span><span class="ui-app__sub">Agregasi skor warga</span></span>
+                        <span class="ui-app__state"><span class="ui-chip ui-app__on">REST</span></span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. DARK-BAND + MOMENT (line-carries-colour): EMERGENCY DIRECTORY -->
+  <section class="section ground-inverse" id="darurat" aria-labelledby="darurat-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-6">
+          <h2 id="darurat-h">Nomor darurat dan posko daerah.</h2>
+        </div>
+        <div class="span-6 start-7">
+          <p>Temukan nomor darurat nasional serta telepon dan WhatsApp posko daerah. Ketersediaan layanan dan biaya panggilan mengikuti wilayah serta operator.</p>
+        </div>
+      </div>
+
+      <div class="ui ui-panel app ct-emergency" data-visual>
+        <div class="app__pane app__pane--list">
+          <div class="ct-pane-head">
+            <span class="ct-pane-title">Tujuh hotline nasional</span>
+            <span id="emergency-source-badge" class="ct-pill-status" data-state="done">Nasional</span>
+          </div>
+          <ul class="ct-hotlines" id="national-emergency-grid"></ul>
+        </div>
+
+        <div class="app__pane app__pane--open">
+          <div class="ct-filter-bar">
+            <select id="emergency-province-select" class="ct-select" aria-label="Pilih provinsi posko darurat">
+              <option value="ALL">Semua provinsi</option>
+            </select>
+            <input id="emergency-city-search" type="search" class="ct-input" placeholder="Cari kota, Damkar, Polisi, atau RSUD" aria-label="Cari posko daerah">
+            <div class="ct-cat-chips">
+              <button type="button" class="ct-cat-btn is-on" data-emergency-cat="ALL">Semua unit</button>
+              <button type="button" class="ct-cat-btn" data-emergency-cat="DAMKAR">Damkar</button>
+              <button type="button" class="ct-cat-btn" data-emergency-cat="POLISI">Kepolisian</button>
+              <button type="button" class="ct-cat-btn" data-emergency-cat="MEDIS_RS">RS &amp; IGD</button>
+              <span class="ui-spacer"></span>
+              <span id="local-emergency-count" class="ct-meta ct-mono">11 posko</span>
+            </div>
+          </div>
+          <ul class="ct-units" id="local-emergency-grid"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. TABS-TOUR: 5 OFFICIAL GOVERNMENT REPORTING CHANNELS -->
+  <section class="section g2m" id="kanal" aria-labelledby="kanal-h">
+    <div class="wrap grid grid--top">
+        <div class="span-6">
+          <div class="section-head">
+            <h2 id="kanal-h">Kanal pengaduan resmi Indonesia.</h2>
+            <p>Siapkan bukti tangkapan layar, lalu teruskan ke lembaga berwenang (<span id="official-channels-source-badge">5 instansi resmi</span>).</p>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Kanal pengaduan resmi pemerintah">
+            <button class="tab" role="tab" type="button" id="tab-btn-0" aria-selected="true" aria-controls="ch-tab-0 ch-scr-0">Komdigi</button>
+            <button class="tab" role="tab" type="button" id="tab-btn-1" aria-selected="false" aria-controls="ch-tab-1 ch-scr-1">IASC</button>
+            <button class="tab" role="tab" type="button" id="tab-btn-2" aria-selected="false" aria-controls="ch-tab-2 ch-scr-2">OJK 157</button>
+            <button class="tab" role="tab" type="button" id="tab-btn-3" aria-selected="false" aria-controls="ch-tab-3 ch-scr-3">Polri</button>
+            <button class="tab" role="tab" type="button" id="tab-btn-4" aria-selected="false" aria-controls="ch-tab-4 ch-scr-4">LAPOR</button>
+          </div>
+
+          <div role="tabpanel" id="ch-tab-0" aria-labelledby="tab-btn-0" data-channel-panel="0" class="stack-4">
+            <p data-ch-desc>Kanal resmi Kementerian Komunikasi dan Digital RI untuk memblokir nomor seluler penipuan, pengiriman berkas APK berbahaya, dan promosi judi online.</p>
+            <a class="link" data-ch-link href="https://aduannomor.id" target="_blank" rel="noopener">Buka portal AduanNomor.id</a>
+          </div>
+          <div role="tabpanel" id="ch-tab-1" aria-labelledby="tab-btn-1" data-channel-panel="1" class="stack-4" hidden>
+            <p data-ch-desc>Sinergi OJK, Komdigi, BI, dan Perbankan untuk mengecek serta membekukan rekening penampung dana kejahatan finansial.</p>
+            <a class="link" data-ch-link href="https://iasc.ojk.go.id" target="_blank" rel="noopener">Buka portal IASC OJK</a>
+          </div>
+          <div role="tabpanel" id="ch-tab-2" aria-labelledby="tab-btn-2" data-channel-panel="2" class="stack-4" hidden>
+            <p data-ch-desc>Satuan Tugas Pemberantasan Aktivitas Keuangan Ilegal OJK untuk melaporkan aplikasi pinjaman online tidak berizin dan teror penagih.</p>
+            <a class="link" data-ch-link href="https://kontak157.ojk.go.id" target="_blank" rel="noopener">Buka portal Kontak OJK 157</a>
+          </div>
+          <div role="tabpanel" id="ch-tab-3" aria-labelledby="tab-btn-3" data-channel-panel="3" class="stack-4" hidden>
+            <p data-ch-desc>Portal Direktorat Tindak Pidana Siber Polri untuk menindaklanjuti kejahatan UU ITE, pencurian saldo via APK sniffing, dan penipuan daring.</p>
+            <a class="link" data-ch-link href="https://patrolisiber.id" target="_blank" rel="noopener">Buka portal Patroli Siber</a>
+          </div>
+          <div role="tabpanel" id="ch-tab-4" aria-labelledby="tab-btn-4" data-channel-panel="4" class="stack-4" hidden>
+            <p data-ch-desc>Kanal pengaduan nasional terpadu yang terhubung ke seluruh Kementerian, Lembaga, Pemerintah Daerah, dan BUMN di Indonesia.</p>
+            <a class="link" data-ch-link href="https://www.lapor.go.id" target="_blank" rel="noopener">Buka portal SP4N LAPOR</a>
+          </div>
+        </div>
+
+        <div class="frame frame--split span-6 start-7">
+          <div class="stage">
+            <div id="ch-scr-0" class="at-rise fit" style="--fit-max: 420px; --ax: 32px; --ay: 36px; --ay-sm: 14px">
+              <div class="ui ui-panel ui-checks" data-ui="checklist" data-channel-screen="0"></div>
+            </div>
+            <div id="ch-scr-1" class="at-rise fit" style="--fit-max: 420px; --ax: 32px; --ay: 36px; --ay-sm: 14px" hidden>
+              <div class="ui ui-panel ui-checks" data-ui="checklist" data-channel-screen="1"></div>
+            </div>
+            <div id="ch-scr-2" class="at-rise fit" style="--fit-max: 420px; --ax: 32px; --ay: 36px; --ay-sm: 14px" hidden>
+              <div class="ui ui-panel ui-checks" data-ui="checklist" data-channel-screen="2"></div>
+            </div>
+            <div id="ch-scr-3" class="at-rise fit" style="--fit-max: 420px; --ax: 32px; --ay: 36px; --ay-sm: 14px" hidden>
+              <div class="ui ui-panel ui-checks" data-ui="checklist" data-channel-screen="3"></div>
+            </div>
+            <div id="ch-scr-4" class="at-rise fit" style="--fit-max: 420px; --ax: 32px; --ay: 36px; --ay-sm: 14px" hidden>
+              <div class="ui ui-panel ui-checks" data-ui="checklist" data-channel-screen="4"></div>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- 6. SPLIT-TEXT-LEFT: ANDROID APK DOWNLOADER & PROTECTION SETTINGS -->
+  <section class="section" id="unduh" aria-labelledby="unduh-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-6 stack-5">
+          <h2 id="unduh-h">Unduh APK CallTag untuk Android.</h2>
+          <p class="t-lead">Unduh paket instalasi dari GitHub Releases. Aktifkan penyaringan panggilan dan atur kategori nomor yang ingin Anda blokir.</p>
+          <ul class="ct-spec-lines">
+            <li>Basis data SQLite luring tetap menyaring nomor tanpa kuota internet</li>
+            <li>Izin penyaringan panggilan dikelola melalui pengaturan Android</li>
+            <li>Kode sumber tersedia dengan lisensi Apache-2.0</li>
+          </ul>
+          <p><a class="link" id="btn-download-apk" href="https://github.com/CallTag/CallTag/releases" target="_blank" rel="noopener">Ambil berkas instalasi APK Android</a></p>
+        </div>
+
+        <div class="panel ct-unduh-panel span-6 start-7">
+          <div class="stage">
+            <div class="at-rise fit" style="--fit-max: 420px; --ax: 32px; --ay: 36px; --ay-sm: 14px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                  <div class="ui-title">CallTag Android <span id="apk-release-tag" class="ct-mono">GitHub Releases</span></div>
+                  <span class="ui-spacer"></span>
+                  <span id="apk-release-status-pill" class="ct-badge tier-neutral">Lihat rilis</span>
+                </div>
+                <div class="ct-rel-bar">
+                  <span id="apk-release-meta">Gratis, bebas iklan, mendukung Android 8.0 ke atas</span>
+                  <span id="apk-extra-assets"></span>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Tolak otomatis DANGER_SCAM</span><span class="ui-tg__sub">Skor risiko 70 ke atas diputus sebelum dering</span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Tolak otomatis DANGER_SCAM"><i></i></button>
+                  </li>
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Peringatan modus berkas APK</span><span class="ui-tg__sub">Tandai nomor kurir dan undangan palsu</span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Peringatan modus berkas APK"><i></i></button>
+                  </li>
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Sinkronisasi delta SQLite</span><span class="ui-tg__sub">Pembaruan daftar blokir saat terhubung Wi-Fi</span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Sinkronisasi delta SQLite"><i></i></button>
+                  </li>
+                </ul>
+                <div class="ct-ch-actions">
+                  <a id="link-github-releases" href="https://github.com/CallTag/CallTag/releases" target="_blank" rel="noopener" class="ct-mini-btn ct-mini-btn--ghost">Lihat catatan rilis GitHub</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ (CALM BACK-THIRD SECTION, ALL ANSWERS OPEN) -->
+  <section class="section g2m" id="faq" aria-labelledby="faq-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6 ct-faq-side">
+        <div class="section-head">
+          <h2 id="faq-h">Privasi dan penyaringan panggilan.</h2>
+        </div>
+        <div class="panel ct-faq-panel">
+          <div class="stage">
+            <div class="at-rise fit" style="--fit-max: 400px; --ax: 32px; --ay: 32px; --ay-sm: 16px">
+              <div class="ui ui-panel ct-perm">
+                <div class="ui-head">
+                  <div class="ui-title">Data terkirim ke server</div>
+                </div>
+                <ul class="ct-perm__list">
+                  <li><span>Nomor penelepon asing</span><span class="ct-badge tier-clean">Dikirim</span></li>
+                  <li><span>Tag yang Anda laporkan</span><span class="ct-badge tier-clean">Dikirim</span></li>
+                  <li><span>Nama di buku kontak</span><span class="ct-badge tier-danger">Tidak</span></li>
+                  <li><span>Isi pesan dan rekaman</span><span class="ct-badge tier-danger">Tidak</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="faq span-6 start-7">
+        <div class="faq__item">
+          <h3>Apakah CallTag mengunggah daftar kontak saya?</h3>
+          <p>Tidak. Daftar kontak tidak diunggah. Nomor yang diperiksa dan laporan yang Anda kirim digunakan untuk layanan reputasi komunitas.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Apakah tetap berjalan tanpa internet?</h3>
+          <p>Ya. Penyaringan dapat mencocokkan nomor dengan data SQLite yang sudah tersimpan di ponsel. Pembaruan data memerlukan internet.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Bagaimana jika nomor usaha saya dilaporkan keliru?</h3>
+          <p>Kirim sanggahan beserta bukti kepemilikan agar moderator memulihkan status nomor.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Apakah CallTag berbayar atau berisi iklan?</h3>
+          <p>Tidak. Semua fitur gratis tanpa iklan di bawah lisensi terbuka Apache-2.0.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 8. FOOTER.CLOSING (footer-dark + close-type) -->
+<footer class="footer closing g2m footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Periksa nomor asing sebelum mengangkat.</h2>
+        <p>Baca reputasi komunitas, lalu tentukan langkah berikutnya.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#nomor">Cek nomor telepon<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="ct-brand-mark" aria-hidden="true">#</span>CallTag</a>
+        </div>
+        <div class="span-2 footer__col">
+          <h4>Nomor</h4>
+          <ul>
+            <li><a href="#nomor">Cek nomor</a></li>
+            <li><a href="#ancaman">Kategori ancaman</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h4>Darurat</h4>
+          <ul>
+            <li><a href="#darurat">Hotline darurat</a></li>
+            <li><a href="#kanal">Kanal pengaduan</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h4>Unduh</h4>
+          <ul>
+            <li><a href="#unduh">Unduh Android</a></li>
+            <li><a href="https://github.com/CallTag/CallTag" target="_blank" rel="noopener">Kode GitHub</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h4>Panduan</h4>
+          <ul>
+            <li><a href="#faq">FAQ privasi</a></li>
+            <li><a href="privacy.html">Kebijakan privasi</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 CallTag Indonesia &middot; <a href="privacy.html">Privasi</a> &middot; <a href="terms.html">Ketentuan</a> &middot; Merek dan logo milik pemiliknya.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
