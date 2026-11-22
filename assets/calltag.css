@@ -356,6 +356,12 @@
 .ct-drawer { background: #f4f7f4; }
 .ct-drawer[hidden] { display: none; }
 .ct-drawer-grid { gap: 12px; }
+.ct-drawer-section { display: grid; gap: 8px; }
+.ct-drawer-divider { padding-top: 12px; border-top: 1px solid var(--u-line); }
+.ct-verified-meta { margin-top: 8px; font-size: 13px; color: #0f625b; }
+.ct-verified-meta a { color: #0f625b; font-weight: 500; }
+.ct-inline-link { border: 0; padding: 0; background: none; color: #0f625b; font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
+.ct-dispute-ticket { display: grid; gap: 4px; overflow-wrap: anywhere; }
 .app.ui { margin-top: 32px; box-shadow: 0 12px 40px -28px #20383255; border-radius: 16px; }
 #nomor .app { flex: 1; min-height: 0; }
 .app > .app__pane { overflow: auto; scrollbar-width: thin; }

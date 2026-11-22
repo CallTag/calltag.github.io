@@ -1,7 +1,8 @@
 /**
- * phoneLookup.js - Modul Cek Nomor & #Tag Komunitas
- * Memanggil GET /api/v1/phones/{e164}, GET /api/v1/phones/{e164}/reports, dan POST /api/v1/reports
- * melalui croot.js dengan fallback otomatis ke data komunitas lokal.
+ * phoneLookup.js - Modul Cek Nomor Jujur, Konteks HLR/PSTN/Negara, & Sanggahan Guest (OD-10)
+ * Memanggil GET /api/v1/phones/{e164}, GET /api/v1/phones/{e164}/reports,
+ * POST /api/v1/disputes, dan GET /api/v1/disputes/{id}.
+ * Pelaporan #Tag baru dinonaktifkan di web dan diarahkan ke aplikasi Android berautentikasi.
  */
 
 import {
@@ -18,7 +19,12 @@ import {
   escapeHTML,
   getElement,
 } from "../lib/croot.js";
-import { normalizeToE164, REPUTATION_META, SCAM_CATEGORIES } from "../utils/phone.js";
+import {
+  detectCarrierContext,
+  normalizeToE164,
+  REPUTATION_META,
+  SCAM_CATEGORIES,
+} from "../utils/phone.js";
 import { FALLBACK_PHONES } from "../data/fallbackData.js";
 
 function buildUnknownRecord(e164) {
@@ -26,10 +32,12 @@ function buildUnknownRecord(e164) {
     found: false,
     phone_e164: e164,
     display_number: e164,
+    carrier: detectCarrierContext(e164),
     risk_score: 0,
-    reputation_level: "CLEAN",
+    reputation_level: null,
     primary_category: null,
     top_community_label: "Belum ada data untuk nomor ini",
+    tags: [],
     tag_votes: [],
     total_reports: 0,
     unique_reporters: 0,
@@ -55,10 +63,11 @@ function getFriendlyStatusLabel(repLevel, isVerified) {
 
 function getFriendlyMethod(method) {
   switch (String(method || "").toUpperCase()) {
-    case "WHATSAPP":
     case "WHATSAPP_CALL":
+      return "Panggilan WhatsApp";
     case "WHATSAPP_CHAT":
-      return "WhatsApp";
+    case "WHATSAPP":
+      return "Pesan WhatsApp";
     case "SMS":
       return "SMS";
     case "BOTH":
@@ -66,6 +75,24 @@ function getFriendlyMethod(method) {
     default:
       return "Telepon Seluler";
   }
+}
+
+function formatShortDate(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  } catch {
+    return String(iso).slice(0, 10);
+  }
+}
+
+function safeHttpsUrl(raw) {
+  const s = String(raw || "").trim();
+  return /^https:\/\/[^\s]+$/i.test(s) ? s : "";
 }
 
 function markActiveSampleRow(e164) {
@@ -76,11 +103,17 @@ function markActiveSampleRow(e164) {
 }
 
 function renderLookupResult(phoneData, reportsList, sourceMode) {
-  const repLevel = phoneData.reputation_level || "CLEAN";
   const isUnknown = phoneData.found === false;
+  const isVerified = Boolean(phoneData.is_whitelisted_verified);
+  const repLevel = phoneData.reputation_level || "CLEAN";
   const repMeta = isUnknown
-    ? { tierClass: "tier-neutral", actionRecommendation: "Data belum tersedia. Tetap waspada; tidak ada laporan bukan jaminan nomor aman." }
+    ? {
+        tierClass: "tier-neutral",
+        actionRecommendation:
+          "Data belum tersedia. Tetap waspada; tidak ada laporan bukan jaminan nomor aman.",
+      }
     : REPUTATION_META[repLevel] || REPUTATION_META.CLEAN;
+
   const riskScore =
     typeof phoneData.risk_score === "number"
       ? Math.round(phoneData.risk_score)
@@ -88,13 +121,13 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
         ? Math.round(phoneData.spam_score)
         : 0;
 
+  const carrierText = phoneData.carrier || detectCarrierContext(phoneData.phone_e164);
   const categoryCode = phoneData.primary_category || null;
   const categoryInfo =
     categoryCode && SCAM_CATEGORIES[categoryCode] ? SCAM_CATEGORIES[categoryCode] : null;
-  const topLabel = phoneData.top_community_label || "Nomor Belum Dikenal";
+  const topLabel = phoneData.top_community_label || "Belum ada data untuk nomor ini";
   const uniqueReporters = phoneData.unique_reporters ?? 0;
   const totalReports = phoneData.total_reports ?? 0;
-  const isVerified = Boolean(phoneData.is_whitelisted_verified);
   const statusTitle = isUnknown ? "Belum ada data" : getFriendlyStatusLabel(repLevel, isVerified);
 
   const rawTags = Array.isArray(phoneData.tags)
@@ -106,7 +139,7 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
   const tagChipsHtml =
     rawTags.length > 0
       ? rawTags
-          .slice(0, 2)
+          .slice(0, 6)
           .map(
             (t) =>
               `<span class="ct-tag"><span>#${escapeHTML(
@@ -116,17 +149,31 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
           .join("")
       : `<span class="ct-tag ct-tag--muted"><span>#BelumAdaTagKomunitas</span></span>`;
 
+  const verifiedSrc = safeHttpsUrl(phoneData.verified_source_url);
+  const verifiedDate = formatShortDate(phoneData.verified_at);
+  const verifiedMetaHtml = isVerified
+    ? `<div class="ct-verified-meta">
+         <strong>Terverifikasi (${escapeHTML(phoneData.verified_label || "RESMI")})</strong>
+         ${verifiedDate ? `<span> · Diperiksa ${escapeHTML(verifiedDate)}</span>` : ""}
+         ${
+           verifiedSrc
+             ? ` · <a href="${escapeHTML(verifiedSrc)}" target="_blank" rel="noopener">Sumber resmi</a>`
+             : ""
+         }
+       </div>`
+    : "";
+
   const reports = Array.isArray(reportsList) ? reportsList : [];
   const reportsHtml =
     reports.length > 0
       ? reports
-          .slice(0, 1)
+          .slice(0, 3)
           .map((r) => {
             const catCode = r.category_code || "TELEMARKETING";
             const catTitle = SCAM_CATEGORIES[catCode]
               ? SCAM_CATEGORIES[catCode].shortName
               : catCode;
-            const customTag = r.custom_tag || r.tag_name || "Laporan Warga";
+            const customTag = r.custom_tag || r.tag_name || "Tag Komunitas";
             const method = getFriendlyMethod(r.call_type || r.incident_method);
             const dateStr = r.created_at ? String(r.created_at).slice(0, 10) : "Terbaru";
             return `
@@ -159,18 +206,23 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
           <div class="ct-caller__sub">
             <span class="ct-mono">${escapeHTML(phoneData.phone_e164)}</span>
             <span>&middot;</span>
+            <span>${escapeHTML(carrierText)}</span>
+            <span>&middot;</span>
             <span>${
               categoryInfo
                 ? escapeHTML(categoryInfo.shortName)
-                : "Kategori belum tersedia"
+                : isVerified
+                  ? "Nomor resmi terkurasi"
+                  : "Kategori belum tersedia"
             }</span>
           </div>
+          ${verifiedMetaHtml}
         </div>
 
         <dl class="ct-metrics">
           <div>
             <dt>Skor risiko</dt>
-            <dd class="ct-mono">${isUnknown ? "—" : riskScore}/100</dd>
+            <dd class="ct-mono">${isUnknown ? "—" : `${riskScore}/100`}</dd>
           </div>
           <div>
             <dt>Pelapor</dt>
@@ -193,13 +245,23 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
           <div class="ct-label">Catatan laporan terbaru</div>
           <ul class="ct-reports">${reportsHtml}</ul>
         </div>
+
+        <p class="ct-meta">Kirim #Tag baru lewat <a href="#unduh">aplikasi Android CallTag</a>. Pemilik nomor sah dapat mengajukan <button type="button" class="ct-inline-link" data-open-dispute>sanggahan koreksi</button>.</p>
       </div>
     </div>
   `;
 
   setInner("lookup-result-container", html);
-  setValue("report-phone-input", phoneData.phone_e164);
+  setValue("dispute-phone-input", phoneData.phone_e164);
   markActiveSampleRow(phoneData.phone_e164);
+
+  const openDisputeBtn = document.querySelector("[data-open-dispute]");
+  if (openDisputeBtn) {
+    openDisputeBtn.addEventListener("click", () => {
+      show("dispute-panel");
+      setValue("dispute-phone-input", phoneData.phone_e164);
+    });
+  }
 }
 
 export async function executePhoneLookup(rawPhoneInput, getApiBaseUrl) {
@@ -250,6 +312,19 @@ export async function executePhoneLookup(rawPhoneInput, getApiBaseUrl) {
   renderLookupResult(fallbackRecord, fallbackRecord.reports || [], "FALLBACK");
 }
 
+function formatDisputeStatusLabel(status) {
+  switch (status) {
+    case "ACCEPTED":
+      return "Disetujui (Reputasi Dikoreksi)";
+    case "REJECTED":
+      return "Ditolak Moderator";
+    case "NEEDS_INFO":
+      return "Butuh Informasi Tambahan";
+    default:
+      return "Dalam Peninjauan (UNDER_REVIEW)";
+  }
+}
+
 export function initPhoneLookupModule(getApiBaseUrl) {
   const searchInput = getElement("lookup-phone-input");
   if (searchInput) {
@@ -278,69 +353,122 @@ export function initPhoneLookupModule(getApiBaseUrl) {
     });
   });
 
-  onClick("btn-toggle-quick-report", () => {
-    const panel = getElement("quick-report-panel");
+  onClick("btn-toggle-dispute", () => {
+    const panel = getElement("dispute-panel");
     if (!panel) return;
     if (panel.hidden) {
-      show("quick-report-panel");
+      show("dispute-panel");
     } else {
-      hide("quick-report-panel");
+      hide("dispute-panel");
     }
   });
 
-  onClick("btn-submit-quick-report", async (e) => {
+  onClick("btn-submit-dispute", async (e) => {
     e.preventDefault();
-    const submitButton = getElement("btn-submit-quick-report");
-    if (submitButton?.disabled) return;
-    const rawPhone = getValue("report-phone-input") || getValue("lookup-phone-input");
-    const e164 = normalizeToE164(rawPhone);
-    const categoryCode = getValue("report-category-select") || "PINJOL_DC";
-    const customTag = getValue("report-custom-tag").trim();
-    const incidentMethod = getValue("report-method-select") || "CALL";
-    const comment = getValue("report-comment-input").trim();
+    const submitBtn = getElement("btn-submit-dispute");
+    if (submitBtn?.disabled) return;
 
-    if (!e164 || !customTag) {
+    const rawPhone = getValue("dispute-phone-input") || getValue("lookup-phone-input");
+    const e164 = normalizeToE164(rawPhone);
+    const ownerName = getValue("dispute-owner-input").trim();
+    const reason = getValue("dispute-reason-input").trim();
+    const contactRef = getValue("dispute-contact-input").trim();
+
+    if (!e164 || e164.length < 8 || !ownerName || !reason) {
       setInner(
-        "quick-report-feedback",
-        `<div class="ct-notice tier-suspicious">Isi nomor telepon dan tag identitas penelepon terlebih dahulu.</div>`
+        "dispute-feedback",
+        `<div class="ct-notice tier-suspicious">Isi nomor telepon (minimal 8 digit), nama pemilik, dan alasan sanggahan.</div>`
       );
       return;
     }
 
-    setInner(
-      "quick-report-feedback",
-      `<div class="ct-notice">Menyimpan tag dan laporan komunitas...</div>`
-    );
-
-    const payload = {
-      phone: e164,
-      phone_number: e164,
-      category_code: categoryCode,
-      custom_tag: customTag,
-      call_type: incidentMethod,
-      incident_method: incidentMethod,
-      comment: comment || `Dilaporkan melalui portal web CallTag (${categoryCode}).`,
-    };
+    setInner("dispute-feedback", `<div class="ct-notice">Mengirim pengajuan sanggahan...</div>`);
+    if (submitBtn) submitBtn.disabled = true;
 
     const baseUrl = getApiBaseUrl();
-    if (submitButton) submitButton.disabled = true;
-    const res = await postJSON(`${baseUrl}/api/v1/reports`, payload);
-    if (submitButton) submitButton.disabled = false;
+    const res = await postJSON(`${baseUrl}/api/v1/disputes`, {
+      phone: e164,
+      owner_name: ownerName,
+      reason,
+      contact_ref: contactRef,
+    });
+    if (submitBtn) submitBtn.disabled = false;
 
-    if (res.ok && res.data?.success === true && res.data.data?.report_id) {
+    const saved = res.data?.data;
+    if (res.ok && res.data?.success === true && saved?.dispute_id) {
+      setValue("track-dispute-id-input", saved.dispute_id);
+      if (saved.tracking_token) {
+        setValue("track-dispute-token-input", saved.tracking_token);
+      }
       setInner(
-        "quick-report-feedback",
-        `<div class="ct-notice tier-clean">Laporan tag untuk nomor <span class="ct-mono">${escapeHTML(
-          e164
-        )}</span> berhasil disimpan.</div>`
+        "dispute-feedback",
+        `<div class="ct-notice tier-clean ct-dispute-ticket">
+          <strong>Sanggahan tercatat (${escapeHTML(saved.status || "UNDER_REVIEW")})</strong>
+          <div>ID Sanggahan: <code class="ct-mono">${escapeHTML(saved.dispute_id)}</code></div>
+          ${
+            saved.tracking_token
+              ? `<div>Token Pelacak (simpan token ini): <code class="ct-mono">${escapeHTML(saved.tracking_token)}</code></div>`
+              : ""
+          }
+        </div>`
       );
-      await executePhoneLookup(e164, getApiBaseUrl);
-    } else {
-      setInner(
-        "quick-report-feedback",
-        `<div class="ct-notice tier-suspicious">Laporan belum terkirim. Periksa koneksi dan server, lalu coba kembali. Isian Anda tetap tersedia.</div>`
-      );
+      return;
     }
+
+    const serverMsg =
+      res.data && typeof res.data.message === "string" && res.status >= 400
+        ? ` (${escapeHTML(res.data.message)})`
+        : "";
+    setInner(
+      "dispute-feedback",
+      `<div class="ct-notice tier-suspicious">Sanggahan belum terkirim${serverMsg}. Periksa koneksi dan server API, lalu coba kembali. Isian Anda tetap tersedia.</div>`
+    );
+  });
+
+  onClick("btn-track-dispute", async (e) => {
+    e.preventDefault();
+    const trackBtn = getElement("btn-track-dispute");
+    if (trackBtn?.disabled) return;
+
+    const disputeId = getValue("track-dispute-id-input").trim();
+    const trackingToken = getValue("track-dispute-token-input").trim();
+    if (!disputeId) {
+      setInner(
+        "dispute-track-result",
+        `<div class="ct-notice tier-suspicious">Masukkan ID sanggahan (contoh <span class="ct-mono">DSP_...</span>).</div>`
+      );
+      return;
+    }
+
+    setInner("dispute-track-result", `<div class="ct-notice">Memeriksa status sanggahan...</div>`);
+    if (trackBtn) trackBtn.disabled = true;
+
+    const baseUrl = getApiBaseUrl();
+    const headers = trackingToken ? { "X-Tracking-Token": trackingToken } : {};
+    const res = await getJSON(`${baseUrl}/api/v1/disputes/${encodeURIComponent(disputeId)}`, {
+      headers,
+      timeoutMs: 3500,
+    });
+    if (trackBtn) trackBtn.disabled = false;
+
+    const ticket = res.data?.data;
+    if (res.ok && res.data?.success === true && ticket?.dispute_id) {
+      setInner(
+        "dispute-track-result",
+        `<div class="ct-notice tier-clean ct-dispute-ticket">
+          <strong>${escapeHTML(ticket.status)} · ${escapeHTML(formatDisputeStatusLabel(ticket.status))}</strong>
+          <div>Nomor: <span class="ct-mono">${escapeHTML(ticket.phone_e164 || "—")}</span></div>
+          ${ticket.resolution_notes ? `<div>Catatan moderator: ${escapeHTML(ticket.resolution_notes)}</div>` : ""}
+        </div>`
+      );
+      return;
+    }
+
+    const errMsg =
+      res.data && typeof res.data.message === "string" && res.status >= 400
+        ? escapeHTML(res.data.message)
+        : "Sanggahan tidak dapat dimuat dari server API.";
+    setInner("dispute-track-result", `<div class="ct-notice tier-suspicious">${errMsg}</div>`);
   });
 
   setInner(

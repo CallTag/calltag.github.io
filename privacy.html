@@ -52,8 +52,8 @@
           <p>Pemeriksaan nomor masuk diprioritaskan pada basis data SQLite lokal di perangkat pengguna sebelum menanyakan reputasi nomor asing melalui API publik.</p>
         </div>
         <div class="faq__item">
-          <h3>Anonimitas pelapor dan hak sanggah</h3>
-          <p>Laporan komunitas disimpan menggunakan pengenal perangkat teracak satu arah tanpa identitas pribadi, serta menyediakan mekanisme koreksi bagi pemilik nomor sah.</p>
+          <h3>Pengenal perangkat pseudonim, hak hapus, dan sanggahan</h3>
+          <p>Laporan komunitas disimpan menggunakan pengenal perangkat pseudonim teracak satu arah (salted hash) tanpa nama buku kontak. Pengguna terdaftar dapat meminta penghapusan akun melalui aplikasi (<code class="ct-mono">DELETE /api/v1/me</code>), dan pemilik nomor sah dapat mengajukan sanggahan koreksi kapan saja.</p>
         </div>
       </div>
     </div>

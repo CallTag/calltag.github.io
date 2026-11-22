@@ -1,10 +1,10 @@
 /**
  * publicStats.js - Modul Statistik Ancaman Publik Indonesia
+ * Hanya menampilkan angka nyata dari GET /api/v1/stats/public tanpa mencampur data contoh.
  */
 
 import { getJSON, setInner, setText, escapeHTML } from "../lib/croot.js";
 import { SCAM_CATEGORIES } from "../utils/phone.js";
-import { FALLBACK_PUBLIC_STATS } from "../data/fallbackData.js";
 
 const TAXONOMY_ORDER = [
   "PINJOL_DC",
@@ -15,10 +15,6 @@ const TAXONOMY_ORDER = [
   "TELEMARKETING",
 ];
 
-function formatNumberID(num) {
-  return Number(num || 0).toLocaleString("id-ID");
-}
-
 const COMPACT_LABELS = {
   PINJOL_DC: "Pinjol",
   APK_SNIFFING: "BerkasAPK",
@@ -27,6 +23,10 @@ const COMPACT_LABELS = {
   SOCIAL_ENG: "SosialEng",
   TELEMARKETING: "Telemarket",
 };
+
+function formatNumberID(num) {
+  return Number(num || 0).toLocaleString("id-ID");
+}
 
 function getCategoryTier(code) {
   switch (code) {
@@ -42,75 +42,70 @@ function getCategoryTier(code) {
   }
 }
 
-function renderPublicStats(statsData, sourceMode) {
-  const totalPhones =
-    statsData.total_indexed_phones ??
-    statsData.total_tracked_numbers ??
-    FALLBACK_PUBLIC_STATS.total_indexed_phones;
-  const computedBlocked = (statsData.danger_scam_count || 0) + (statsData.spam_count || 0);
-  const totalBlocked =
-    statsData.total_scam_blocked ??
-    (computedBlocked > 0 ? computedBlocked : FALLBACK_PUBLIC_STATS.total_scam_blocked);
+function renderUnavailableStats() {
+  setText("stat-indexed-phones", "—");
+  setText("stat-scam-blocked", "—");
+  setText("stat-community-reports", "—");
+  setText("stat-source-badge", "Server belum terhubung");
+
+  const rowsHtml = TAXONOMY_ORDER.map((code) => {
+    const meta = SCAM_CATEGORIES[code];
+    const tierClass = getCategoryTier(code);
+    const shortTag = COMPACT_LABELS[code] || meta.shortName;
+    return `
+      <li class="ct-tax-row">
+        <span class="ct-tax-tag ${tierClass}">#${escapeHTML(shortTag)}</span>
+        <span class="ct-tax-num ct-mono">—</span>
+      </li>
+    `;
+  }).join("");
+
+  setInner("taxonomy-distribution-grid", rowsHtml);
+}
+
+function renderLiveStats(statsData) {
+  const totalPhones = Number(
+    statsData.total_tracked_numbers ?? statsData.total_indexed_phones ?? 0
+  );
+  const flaggedRisk =
+    typeof statsData.total_scam_blocked === "number"
+      ? statsData.total_scam_blocked
+      : Number(statsData.danger_scam_count || 0) + Number(statsData.spam_count || 0);
 
   const categoryTotalsMap = statsData.category_totals || {};
-  const mapSum = Object.values(categoryTotalsMap).reduce((a, b) => a + Number(b || 0), 0);
-
+  const mapSum = Object.values(categoryTotalsMap).reduce(
+    (a, b) => a + Number(b || 0),
+    0
+  );
   const totalReports =
-    statsData.total_community_reports ??
-    (mapSum > 0 ? mapSum : FALLBACK_PUBLIC_STATS.total_community_reports);
+    typeof statsData.total_community_reports === "number"
+      ? statsData.total_community_reports
+      : mapSum;
 
   setText("stat-indexed-phones", formatNumberID(totalPhones));
-  setText("stat-scam-blocked", formatNumberID(totalBlocked));
+  setText("stat-scam-blocked", formatNumberID(flaggedRisk));
   setText("stat-community-reports", formatNumberID(totalReports));
-  setText(
-    "stat-source-badge",
-    sourceMode === "LIVE_API" ? "API aktif" : "Data contoh lokal"
-  );
+  setText("stat-source-badge", "API aktif");
 
   const rawDist = Array.isArray(statsData.category_distribution)
     ? statsData.category_distribution
     : [];
-
   const distMap = {};
   rawDist.forEach((item) => {
     const code = item.category_code || item.category;
-    if (code) {
-      distMap[code] = item;
-    }
+    if (code) distMap[code] = Number(item.report_count ?? item.count ?? 0);
   });
   Object.entries(categoryTotalsMap).forEach(([code, cnt]) => {
-    if (!distMap[code]) {
-      distMap[code] = { category_code: code, report_count: Number(cnt || 0) };
+    if (distMap[code] === undefined) {
+      distMap[code] = Number(cnt || 0);
     }
   });
-
-  const totalCountSum = TAXONOMY_ORDER.reduce((acc, code) => {
-    const item = distMap[code];
-    const count = item ? (item.report_count ?? item.count ?? 0) : 0;
-    return acc + count;
-  }, 0);
 
   const rowsHtml = TAXONOMY_ORDER.map((code) => {
     const meta = SCAM_CATEGORIES[code];
-    const apiItem = distMap[code] || {};
-    const fallbackItem =
-      FALLBACK_PUBLIC_STATS.category_distribution.find((d) => d.category_code === code) || {};
-
-    const reportCount =
-      totalCountSum > 0
-        ? (apiItem.report_count ?? apiItem.count ?? 0)
-        : (fallbackItem.report_count ?? 0);
-
-    const pct =
-      totalCountSum > 0
-        ? typeof apiItem.percentage === "number"
-          ? apiItem.percentage
-          : Number(((reportCount / totalCountSum) * 100).toFixed(1))
-        : (fallbackItem.percentage ?? 0);
-
+    const reportCount = Number(distMap[code] ?? 0);
     const tierClass = getCategoryTier(code);
     const shortTag = COMPACT_LABELS[code] || meta.shortName;
-
     return `
       <li class="ct-tax-row">
         <span class="ct-tax-tag ${tierClass}">#${escapeHTML(shortTag)}</span>
@@ -123,7 +118,7 @@ function renderPublicStats(statsData, sourceMode) {
 }
 
 export async function initPublicStatsModule(getApiBaseUrl, force = false) {
-  renderPublicStats(FALLBACK_PUBLIC_STATS, "FALLBACK");
+  renderUnavailableStats();
 
   const shouldFetch =
     force ||
@@ -134,8 +129,10 @@ export async function initPublicStatsModule(getApiBaseUrl, force = false) {
   const baseUrl = getApiBaseUrl();
   const res = await getJSON(`${baseUrl}/api/v1/stats/public`, { timeoutMs: 3000 });
 
-  if (res.ok && res.data) {
+  if (res.ok && res.data && res.data.success !== false) {
     const payload = res.data.data || res.data;
-    renderPublicStats(payload, "LIVE_API");
+    if (payload && typeof payload === "object" && !payload.message) {
+      renderLiveStats(payload);
+    }
   }
 }

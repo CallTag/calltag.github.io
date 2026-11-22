@@ -179,7 +179,7 @@
           <h2 id="nomor-h">Reputasi nomor dari laporan warga.</h2>
         </div>
         <div class="span-6 start-7">
-          <p>Ketik nomor seluler dalam format lokal maupun internasional untuk melihat skor risiko, tag komunitas, atau menambahkan laporan baru.</p>
+          <p>Ketik nomor seluler atau layanan dalam format lokal maupun internasional untuk memeriksa reputasi, tag komunitas, atau mengajukan sanggahan pemilik nomor.</p>
         </div>
       </div>
 
@@ -190,7 +190,7 @@
             <div class="ct-pane-tools">
               <span id="backend-connection-pill" class="ct-pill-status">Mode data lokal</span>
               <button id="btn-toggle-config-bar" type="button" class="ct-mini-btn ct-mini-btn--ghost">Server API</button>
-              <button id="btn-toggle-quick-report" type="button" class="ct-mini-btn ct-mini-btn--ghost">Lapor tag</button>
+              <button id="btn-toggle-dispute" type="button" class="ct-mini-btn ct-mini-btn--ghost">Sanggahan</button>
             </div>
           </div>
 
@@ -204,32 +204,33 @@
             </div>
           </div>
 
-          <div id="quick-report-panel" class="ct-drawer" hidden>
-            <div class="ct-drawer-grid">
-              <input id="report-phone-input" type="tel" class="ct-input ct-mono" placeholder="+62812..." aria-label="Nomor telepon yang dilaporkan">
-              <input id="report-custom-tag" type="text" class="ct-input" placeholder="Tag identitas penelepon" aria-label="Tag identitas penelepon">
+          <div id="dispute-panel" class="ct-drawer" hidden>
+            <div class="ct-drawer-section">
+              <strong>Ajukan sanggahan pemilik nomor (Guest)</strong>
+              <p class="ct-meta">Kirim koreksi jika nomor usaha/pribadi keliru dilabeli. Untuk mengirim #Tag laporan baru, gunakan <a href="#unduh">aplikasi Android CallTag</a>.</p>
+              <div class="ct-drawer-grid">
+                <input id="dispute-phone-input" type="tel" class="ct-input ct-mono" placeholder="+62812..." aria-label="Nomor telepon yang disanggah">
+                <input id="dispute-owner-input" type="text" class="ct-input" placeholder="Nama pemilik / instansi" aria-label="Nama pemilik nomor">
+              </div>
+              <input id="dispute-contact-input" type="text" class="ct-input" placeholder="Kontak verifikasi (email/tautan resmi, opsional)" aria-label="Kontak verifikasi pemilik">
+              <input id="dispute-reason-input" type="text" class="ct-input" placeholder="Alasan &amp; bukti kepemilikan nomor" aria-label="Alasan sanggahan">
+              <div>
+                <button id="btn-submit-dispute" type="button" class="ct-mini-btn">Kirim sanggahan</button>
+              </div>
+              <div id="dispute-feedback"></div>
             </div>
-            <div class="ct-drawer-grid">
-              <select id="report-category-select" class="ct-select" aria-label="Kategori ancaman">
-                <option value="PINJOL_DC">Pinjol Ilegal &amp; Penagih</option>
-                <option value="APK_SNIFFING">Modus Berkas APK</option>
-                <option value="IMPERSONATION">Penyamaran Instansi</option>
-                <option value="JUDOL">Promosi Judi Online</option>
-                <option value="SOCIAL_ENG">Rekayasa Sosial</option>
-                <option value="TELEMARKETING">Telemarketing Agresif</option>
-              </select>
-              <select id="report-method-select" class="ct-select" aria-label="Media panggilan">
-                <option value="CALL">Telepon Seluler</option>
-                <option value="WHATSAPP">WhatsApp</option>
-                <option value="BOTH">Telepon dan WhatsApp</option>
-                <option value="SMS">Pesan SMS</option>
-              </select>
+
+            <div class="ct-drawer-section ct-drawer-divider">
+              <strong>Lacak status sanggahan</strong>
+              <div class="ct-drawer-grid">
+                <input id="track-dispute-id-input" type="text" class="ct-input ct-mono" placeholder="DSP_..." aria-label="ID Sanggahan">
+                <input id="track-dispute-token-input" type="text" class="ct-input ct-mono" placeholder="Token pelacak" aria-label="Token pelacak sanggahan">
+              </div>
+              <div>
+                <button id="btn-track-dispute" type="button" class="ct-mini-btn ct-mini-btn--ghost">Cek status sanggahan</button>
+              </div>
+              <div id="dispute-track-result"></div>
             </div>
-            <input id="report-comment-input" type="text" class="ct-input" placeholder="Kronologi singkat panggilan" aria-label="Kronologi singkat panggilan">
-            <div>
-              <button id="btn-submit-quick-report" type="button" class="ct-mini-btn">Kirim laporan nomor</button>
-            </div>
-            <div id="quick-report-feedback"></div>
           </div>
 
           <div class="ct-search-bar">
@@ -333,12 +334,12 @@
                     <div class="ui-head">
                       <div class="ui-title">Taksonomi ancaman</div>
                       <span class="ui-spacer"></span>
-                      <div class="ui-meta ct-mono" id="stat-source-badge">391 laporan</div>
+                      <div class="ui-meta ct-mono" id="stat-source-badge">Server belum terhubung</div>
                     </div>
                     <div class="ct-stats-summary">
-                      <span><b id="stat-indexed-phones" class="ct-mono">6</b> nomor</span>
-                      <span><b id="stat-scam-blocked" class="ct-mono">4</b> scam</span>
-                      <span><b id="stat-community-reports" class="ct-mono">391</b> laporan</span>
+                      <span><b id="stat-indexed-phones" class="ct-mono">—</b> nomor</span>
+                      <span><b id="stat-scam-blocked" class="ct-mono">—</b> berisiko</span>
+                      <span><b id="stat-community-reports" class="ct-mono">—</b> laporan</span>
                     </div>
                     <ul class="ct-tax-list" id="taxonomy-distribution-grid"></ul>
                   </div>
@@ -520,8 +521,8 @@
                 </div>
                 <ul class="ui-toggles__list">
                   <li class="ui-tg">
-                    <span class="ui-tg__text"><span class="ui-tg__label">Tolak otomatis DANGER_SCAM</span><span class="ui-tg__sub">Skor risiko 70 ke atas diputus sebelum dering</span></span>
-                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Tolak otomatis DANGER_SCAM"><i></i></button>
+                    <span class="ui-tg__text"><span class="ui-tg__label">Tolak otomatis DANGER_SCAM (Opsional)</span><span class="ui-tg__sub">Nonaktif bawaan; hanya blokir skor ≥ 70 dari server segar</span></span>
+                    <button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Tolak otomatis DANGER_SCAM"><i></i></button>
                   </li>
                   <li class="ui-tg">
                     <span class="ui-tg__text"><span class="ui-tg__label">Peringatan modus berkas APK</span><span class="ui-tg__sub">Tandai nomor kurir dan undangan palsu</span></span>
