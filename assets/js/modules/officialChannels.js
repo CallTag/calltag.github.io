@@ -10,6 +10,21 @@ function sanitizeNoBang(str) {
   return String(str || "").replace(/!/g, "");
 }
 
+function safeHttpsUrl(raw, fallback = "") {
+  try {
+    const parsed = new URL(String(raw || "").trim());
+    if (parsed.protocol === "https:") return parsed.href;
+  } catch (_) {
+    // Abaikan skema URL selain https
+  }
+  return fallback;
+}
+
+function safeTelDigits(raw) {
+  const cleaned = String(raw || "").replace(/[^0-9+]/g, "");
+  return cleaned.length >= 3 ? cleaned : "";
+}
+
 function renderOfficialChannels(channelsList, sourceMode) {
   const list =
     Array.isArray(channelsList) && channelsList.length > 0
@@ -26,18 +41,27 @@ function renderOfficialChannels(channelsList, sourceMode) {
     const serviceTitle = sanitizeNoBang(ch.service_title || ch.authority_name || "");
     const scopeDesc = sanitizeNoBang(ch.scope_description || ch.description || "");
     const links = ch.action_links || {};
-    const websiteUrl = ch.website_url || links.website_url || "https://aduannomor.id";
-    const hotlinePhone = ch.hotline_phone || links.phone_dial || null;
+    const websiteUrl = safeHttpsUrl(
+      ch.website_url || links.website_url,
+      "https://aduannomor.id"
+    );
+    const hotlinePhone = safeTelDigits(ch.hotline_phone || links.phone_dial);
     const rawWa = ch.whatsapp_number || links.whatsapp_url || null;
 
     const waUrl = rawWa
-      ? String(rawWa).startsWith("http")
-        ? rawWa
-        : buildWhatsAppUrl(
-            rawWa,
-            `Halo ${agencyName}, saya ingin melaporkan tindak penipuan telepon beserta buktinya.`
-          )
-      : null;
+      ? /^https?:\/\//i.test(String(rawWa).trim())
+        ? safeHttpsUrl(rawWa, "")
+        : /^[0-9+\s()-]{6,}$/.test(String(rawWa).trim())
+          ? safeHttpsUrl(
+              buildWhatsAppUrl(
+                rawWa,
+                `Halo ${agencyName}, saya ingin melaporkan tindak penipuan telepon beserta buktinya.`
+              ),
+              ""
+            )
+          : ""
+      : "";
+    const secondaryUrl = safeHttpsUrl(ch.secondary_url, "");
 
     const panelEl = document.querySelector(`[data-channel-panel="${idx}"]`);
     if (panelEl) {
@@ -74,8 +98,8 @@ function renderOfficialChannels(channelsList, sourceMode) {
         waUrl
           ? `<a href="${escapeHTML(waUrl)}" target="_blank" rel="noopener" class="ct-mini-btn ct-mini-btn--ghost">WhatsApp</a>`
           : "",
-        ch.secondary_url
-          ? `<a href="${escapeHTML(ch.secondary_url)}" target="_blank" rel="noopener" class="ct-mini-btn ct-mini-btn--ghost">CekRekening</a>`
+        secondaryUrl
+          ? `<a href="${escapeHTML(secondaryUrl)}" target="_blank" rel="noopener" class="ct-mini-btn ct-mini-btn--ghost">CekRekening</a>`
           : "",
       ]
         .filter(Boolean)

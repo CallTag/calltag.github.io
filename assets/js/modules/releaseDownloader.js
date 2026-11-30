@@ -36,6 +36,16 @@ function renderReleaseLink(downloadBtn, releasesPageUrl) {
   }
 }
 
+function safeHttpsUrl(raw, fallback) {
+  try {
+    const parsed = new URL(String(raw || ""));
+    if (parsed.protocol === "https:") return parsed.href;
+  } catch (_) {
+    // Abaikan URL tidak valid
+  }
+  return fallback;
+}
+
 export async function initReleaseDownloader(customOwner = null) {
   const owner = (
     customOwner ||
@@ -56,15 +66,6 @@ export async function initReleaseDownloader(customOwner = null) {
     fallbackLink.href = releasesPageUrl;
   }
 
-  const shouldFetch =
-    customOwner !== null ||
-    Boolean(localStorage.getItem("calltag_gh_owner")) ||
-    window.location.hostname === "localhost";
-  if (!shouldFetch) {
-    renderReleaseLink(downloadBtn, releasesPageUrl);
-    return;
-  }
-
   const res = await getJSON(apiUrl, {
     timeoutMs: 5000,
     headers: {
@@ -79,9 +80,10 @@ export async function initReleaseDownloader(customOwner = null) {
     const apkAsset = assets.find((a) => a.name && a.name.toLowerCase().endsWith(".apk"));
     const aabAsset = assets.find((a) => a.name && a.name.toLowerCase().endsWith(".aab"));
 
-    const apkDownloadUrl = apkAsset
-      ? apkAsset.browser_download_url
-      : release.html_url || releasesPageUrl;
+    const apkDownloadUrl = safeHttpsUrl(
+      apkAsset ? apkAsset.browser_download_url : release.html_url,
+      releasesPageUrl
+    );
     const apkSizeLabel = apkAsset ? formatFileSize(apkAsset.size) : "APK Resmi";
     const publishedDate = formatDateID(release.published_at || release.created_at);
 
@@ -104,12 +106,15 @@ export async function initReleaseDownloader(customOwner = null) {
     }
 
     if (aabAsset) {
-      setInner(
-        "apk-extra-assets",
-        `<a href="${escapeHTML(
-          aabAsset.browser_download_url
-        )}" target="_blank" rel="noopener" class="ct-mini-btn ct-mini-btn--ghost">Unduh Paket AAB</a>`
-      );
+      const aabUrl = safeHttpsUrl(aabAsset.browser_download_url, "");
+      if (aabUrl) {
+        setInner(
+          "apk-extra-assets",
+          `<a href="${escapeHTML(
+            aabUrl
+          )}" target="_blank" rel="noopener" class="ct-mini-btn ct-mini-btn--ghost">Unduh Paket AAB</a>`
+        );
+      }
     }
   } else {
     renderReleaseLink(downloadBtn, releasesPageUrl);

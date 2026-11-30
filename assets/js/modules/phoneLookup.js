@@ -47,13 +47,13 @@ function buildUnknownRecord(e164) {
   };
 }
 
-function getFriendlyStatusLabel(repLevel, isVerified) {
+function getFriendlyStatusLabel(repLevel, isVerified, pendingDangerReview, moderatorConfirmedDanger) {
   if (isVerified) return "Instansi Resmi Terverifikasi";
   switch (repLevel) {
     case "DANGER_SCAM":
-      return "Bahaya Penipuan";
+      return moderatorConfirmedDanger ? "Risiko Dikonfirmasi Moderator" : "Bahaya Penipuan";
     case "SPAM":
-      return "Spam Terkonfirmasi";
+      return pendingDangerReview ? "Dilaporkan, Belum Terverifikasi" : "Spam Terkonfirmasi";
     case "SUSPICIOUS":
       return "Perlu Waspada";
     default:
@@ -61,7 +61,29 @@ function getFriendlyStatusLabel(repLevel, isVerified) {
   }
 }
 
-function getFriendlyMethod(method) {
+function getFriendlyVerifiedLabel(rawLabel) {
+  switch (String(rawLabel || "").toUpperCase()) {
+    case "OFFICIAL":
+      return "Instansi Resmi";
+    case "BUSINESS":
+      return "Usaha Terverifikasi";
+    case "PUBLIC_SERVICE":
+      return "Layanan Publik";
+    default:
+      return rawLabel ? String(rawLabel) : "Resmi";
+  }
+}
+
+function isInsecureApiOnHttps(baseUrl) {
+  const pageProto = typeof window !== "undefined" && window.location ? window.location.protocol : "";
+  if (pageProto !== "https:") return false;
+  return !/^https:\/\//i.test(String(baseUrl || "").trim());
+}
+
+function getFriendlyMethod(method, categoryCode) {
+  if (String(categoryCode || "").toUpperCase() === "INFO_TAG" && !method) {
+    return "Catatan Komunitas";
+  }
   switch (String(method || "").toUpperCase()) {
     case "WHATSAPP_CALL":
       return "Panggilan WhatsApp";
@@ -128,7 +150,11 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
   const topLabel = phoneData.top_community_label || "Belum ada data untuk nomor ini";
   const uniqueReporters = phoneData.unique_reporters ?? 0;
   const totalReports = phoneData.total_reports ?? 0;
-  const statusTitle = isUnknown ? "Belum ada data" : getFriendlyStatusLabel(repLevel, isVerified);
+  const pendingDangerReview = Boolean(phoneData.pending_danger_review);
+  const moderatorConfirmedDanger = Boolean(phoneData.moderator_confirmed_danger);
+  const statusTitle = isUnknown
+    ? "Belum ada data"
+    : getFriendlyStatusLabel(repLevel, isVerified, pendingDangerReview, moderatorConfirmedDanger);
 
   const rawTags = Array.isArray(phoneData.tags)
     ? phoneData.tags
@@ -151,9 +177,18 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
 
   const verifiedSrc = safeHttpsUrl(phoneData.verified_source_url);
   const verifiedDate = formatShortDate(phoneData.verified_at);
+  const confirmedDate = formatShortDate(phoneData.moderator_confirmed_at);
+  const moderationMetaHtml =
+    !isVerified && repLevel === "DANGER_SCAM" && moderatorConfirmedDanger
+      ? `<div class="ct-verified-meta"><strong>Dikonfirmasi moderator</strong>${
+          confirmedDate ? `<span> · ${escapeHTML(confirmedDate)}</span>` : ""
+        }</div>`
+      : !isVerified && repLevel === "SPAM" && pendingDangerReview
+        ? `<div class="ct-verified-meta"><span>Menunggu tinjauan moderator sebelum klasifikasi bahaya tinggi.</span></div>`
+        : "";
   const verifiedMetaHtml = isVerified
     ? `<div class="ct-verified-meta">
-         <strong>Terverifikasi (${escapeHTML(phoneData.verified_label || "RESMI")})</strong>
+         <strong>Terverifikasi (${escapeHTML(getFriendlyVerifiedLabel(phoneData.verified_label))})</strong>
          ${verifiedDate ? `<span> · Diperiksa ${escapeHTML(verifiedDate)}</span>` : ""}
          ${
            verifiedSrc
@@ -161,7 +196,7 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
              : ""
          }
        </div>`
-    : "";
+    : moderationMetaHtml;
 
   const reports = Array.isArray(reportsList) ? reportsList : [];
   const reportsHtml =
@@ -174,7 +209,7 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
               ? SCAM_CATEGORIES[catCode].shortName
               : catCode;
             const customTag = r.custom_tag || r.tag_name || "Tag Komunitas";
-            const method = getFriendlyMethod(r.call_type || r.incident_method);
+            const method = getFriendlyMethod(r.call_type || r.incident_method, catCode);
             const dateStr = r.created_at ? String(r.created_at).slice(0, 10) : "Terbaru";
             return `
               <li class="ct-report-item">
@@ -290,6 +325,11 @@ export async function executePhoneLookup(rawPhoneInput, getApiBaseUrl) {
   }
 
   const baseUrl = getApiBaseUrl();
+  if (isInsecureApiOnHttps(baseUrl)) {
+    const localRecord = FALLBACK_PHONES[e164] || buildUnknownRecord(e164);
+    renderLookupResult(localRecord, localRecord.reports || [], "FALLBACK");
+    return;
+  }
   const phoneUrl = `${baseUrl}/api/v1/phones/${encodeURIComponent(e164)}`;
   const reportsUrl = `${baseUrl}/api/v1/phones/${encodeURIComponent(e164)}/reports?limit=5`;
 
@@ -382,10 +422,18 @@ export function initPhoneLookupModule(getApiBaseUrl) {
       return;
     }
 
+    const baseUrl = getApiBaseUrl();
+    if (isInsecureApiOnHttps(baseUrl)) {
+      setInner(
+        "dispute-feedback",
+        `<div class="ct-notice tier-suspicious">Portal dibuka melalui HTTPS. Atur alamat server API berawalan <span class="ct-mono">https://</span> pada tombol <strong>Server API</strong> terlebih dahulu.</div>`
+      );
+      return;
+    }
+
     setInner("dispute-feedback", `<div class="ct-notice">Mengirim pengajuan sanggahan...</div>`);
     if (submitBtn) submitBtn.disabled = true;
 
-    const baseUrl = getApiBaseUrl();
     const res = await postJSON(`${baseUrl}/api/v1/disputes`, {
       phone: e164,
       owner_name: ownerName,
@@ -440,10 +488,18 @@ export function initPhoneLookupModule(getApiBaseUrl) {
       return;
     }
 
+    const baseUrl = getApiBaseUrl();
+    if (isInsecureApiOnHttps(baseUrl)) {
+      setInner(
+        "dispute-track-result",
+        `<div class="ct-notice tier-suspicious">Portal dibuka melalui HTTPS. Atur server API berawalan <span class="ct-mono">https://</span> pada menu <strong>Server API</strong>.</div>`
+      );
+      return;
+    }
+
     setInner("dispute-track-result", `<div class="ct-notice">Memeriksa status sanggahan...</div>`);
     if (trackBtn) trackBtn.disabled = true;
 
-    const baseUrl = getApiBaseUrl();
     const headers = trackingToken ? { "X-Tracking-Token": trackingToken } : {};
     const res = await getJSON(`${baseUrl}/api/v1/disputes/${encodeURIComponent(disputeId)}`, {
       headers,

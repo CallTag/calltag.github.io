@@ -1,0 +1,46 @@
+name: Portal Web CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: web-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Asset Integrity & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify local HTML asset references
+        run: |
+          python3 -c '
+          import os, re
+          missing = []
+          for page in ["index.html", "privacy.html", "terms.html"]:
+              txt = open(page, encoding="utf-8").read()
+              for m in re.findall(r"(?:href|src)=\"(assets/[^\"]+)\"", txt):
+                  if not os.path.exists(m):
+                      missing.append((page, m))
+          if missing:
+              print("MISSING ASSETS:", missing)
+              raise SystemExit(1)
+          print("All local HTML asset references exist.")
+          '
+
+      - name: Run frontend unit tests
+        run: node --test tests/*.mjs
+

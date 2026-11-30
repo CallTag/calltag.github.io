@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/calltag.css">
 <style>
 :root {
   --p-bg: #f7f6f2; --p-surface: #ffffff; --p-ink: #14181a; --p-muted: #586366;
@@ -48,12 +49,16 @@
           <p>Aplikasi Android maupun portal web CallTag tidak pernah membaca, menyalin, atau mengunggah daftar buku telepon pengguna ke server mana pun.</p>
         </div>
         <div class="faq__item">
+          <h3>Bukti pada laporan gangguan atau penipuan dan retensi otomatis</h3>
+          <p>Pelapor dapat menambahkan satu gambar dan tanggal kejadian secara opsional. Metadata EXIF dihapus saat pemrosesan, dan lampiran hanya dapat dilihat oleh moderator serta admin saat meninjau laporan. Lampiran gambar dibersihkan otomatis dari server paling lama 90 hari sejak dikirim, atau diperpendek menjadi 30 hari setelah kasus moderasi diputuskan, serta langsung dihapus apabila pelapor menghapus akunnya. Deskripsi laporan dapat muncul di riwayat publik nomor setelah penyamaran data sensitif. Samarkan OTP, PIN, nomor rekening, dan data pribadi pihak lain sebelum mengirim.</p>
+        </div>
+        <div class="faq__item">
           <h3>Pencocokan lokal terlebih dahulu</h3>
           <p>Pemeriksaan nomor masuk diprioritaskan pada basis data SQLite lokal di perangkat pengguna sebelum menanyakan reputasi nomor asing melalui API publik.</p>
         </div>
         <div class="faq__item">
-          <h3>Pengenal perangkat pseudonim, hak hapus, dan sanggahan</h3>
-          <p>Laporan komunitas disimpan menggunakan pengenal perangkat pseudonim teracak satu arah (salted hash) tanpa nama buku kontak. Pengguna terdaftar dapat meminta penghapusan akun melalui aplikasi (<code class="ct-mono">DELETE /api/v1/me</code>), dan pemilik nomor sah dapat mengajukan sanggahan koreksi kapan saja.</p>
+          <h3>Autentikasi akun, hak hapus, dan sanggahan</h3>
+          <p>Masuk akun pada aplikasi Android bersifat opsional menggunakan Google Sign-In (menyimpan nama tampilan, alamat email, dan pengenal akun Google untuk pengelolaan sesi dan kuota pelaporan). Pengguna terdaftar dapat meminta penghapusan akun melalui aplikasi (<code class="ct-mono">DELETE /api/v1/me</code>) yang mencabut sesi, menghapus data akun serta lampiran bukti di server maupun perangkat, dan menganonimkan laporan agregat. Pemilik nomor sah dapat mengajukan sanggahan koreksi kapan saja. Lihat juga <a href="terms.html">Ketentuan Layanan</a>.</p>
         </div>
       </div>
     </div>

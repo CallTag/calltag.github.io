@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { initEmergencyDirectoryModule } from '../assets/js/modules/emergencyDirectory.js';
+import { initOfficialChannelsModule } from '../assets/js/modules/officialChannels.js';
 import { initPublicStatsModule } from '../assets/js/modules/publicStats.js';
 import { initReleaseDownloader } from '../assets/js/modules/releaseDownloader.js';
 import { executePhoneLookup, initPhoneLookupModule } from '../assets/js/modules/phoneLookup.js';
@@ -183,4 +184,143 @@ test('seluruh posko hasil filter tersedia sesuai jumlah yang ditampilkan', async
   await initEmergencyDirectoryModule(() => 'http://localhost:8080');
   const rows = el('local-emergency-grid').innerHTML.match(/class="ct-unit-row"/g) || [];
   assert.equal(rows.length, parseInt(el('local-emergency-count').textContent, 10));
+});
+
+test('phoneLookup menampilkan status moderasi bahaya, label terverifikasi ramah, dan INFO_TAG secara akurat', async () => {
+  const el = setup();
+  globalThis.localStorage = { getItem: (k) => (k === 'calltag_api_base_url' ? 'https://api.calltag.example' : null) };
+  globalThis.window = { location: { hostname: 'calltag.github.io', protocol: 'https:' } };
+
+  // 1. SPAM dengan pending_danger_review
+  globalThis.fetch = async (url) => {
+    if (url.includes('/reports')) {
+      return new Response(JSON.stringify({
+        success: true,
+        data: {
+          reports: [{
+            category_code: 'INFO_TAG',
+            custom_tag: 'Kurir Resmi Area Barat',
+            comment: 'Pengiriman paket reguler',
+            call_type: 'WHATSAPP_CHAT',
+            created_at: '2026-11-28T09:00:00Z',
+          }],
+        },
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({
+      success: true,
+      data: {
+        found: true,
+        phone_e164: '+6281234560001',
+        reputation_level: 'SPAM',
+        risk_score: 76,
+        pending_danger_review: true,
+        moderator_confirmed_danger: false,
+        unique_reporters: 5,
+        total_reports: 5,
+        top_community_label: 'Penagih Agresif',
+      },
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  await executePhoneLookup('081234560001', () => 'https://api.calltag.example');
+  let html = el('lookup-result-container').innerHTML;
+  assert.match(html, /Dilaporkan, Belum Terverifikasi/i);
+  assert.match(html, /Info Layanan/i);
+
+  // 2. DANGER_SCAM dengan moderator_confirmed_danger + moderator_confirmed_at
+  globalThis.fetch = async (url) => {
+    if (url.includes('/reports')) {
+      return new Response(JSON.stringify({ success: true, data: { reports: [] } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({
+      success: true,
+      data: {
+        found: true,
+        phone_e164: '+6281234560002',
+        reputation_level: 'DANGER_SCAM',
+        risk_score: 91,
+        moderator_confirmed_danger: true,
+        moderator_confirmed_at: '2026-11-27T10:00:00Z',
+        unique_reporters: 9,
+        total_reports: 12,
+        top_community_label: 'Kurir File APK',
+      },
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  await executePhoneLookup('081234560002', () => 'https://api.calltag.example');
+  html = el('lookup-result-container').innerHTML;
+  assert.match(html, /Risiko Dikonfirmasi Moderator/i);
+  assert.match(html, /Dikonfirmasi moderator/i);
+
+  // 3. Verified PUBLIC_SERVICE tidak menampilkan enum mentah
+  globalThis.fetch = async (url) => {
+    if (url.includes('/reports')) {
+      return new Response(JSON.stringify({ success: true, data: { reports: [] } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({
+      success: true,
+      data: {
+        found: true,
+        phone_e164: '+6281157157157',
+        reputation_level: 'CLEAN',
+        risk_score: 0,
+        is_whitelisted_verified: true,
+        verified_label: 'PUBLIC_SERVICE',
+        verified_source_url: 'https://sipasti.ojk.go.id',
+        verified_at: '2026-11-16T00:00:00Z',
+        top_community_label: 'Kontak OJK 157',
+      },
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  await executePhoneLookup('+6281157157157', () => 'https://api.calltag.example');
+  html = el('lookup-result-container').innerHTML;
+  assert.match(html, /Layanan Publik/);
+  assert.doesNotMatch(html, /PUBLIC_SERVICE/);
+});
+
+test('officialChannels menolak skema URL berbahaya seperti javascript: dari respons API', async () => {
+  setup();
+  const linkEl = { href: 'https://aduannomor.id' };
+  const descEl = { textContent: '' };
+  const screenEl = { innerHTML: '' };
+  const badgeEl = { textContent: '' };
+  globalThis.document.getElementById = (id) => (id === 'official-channels-source-badge' ? badgeEl : null);
+  globalThis.document.querySelector = (sel) => {
+    if (sel === '[data-channel-panel="0"]') return { querySelector: (s) => (s === '[data-ch-link]' ? linkEl : descEl) };
+    if (sel === '[data-channel-screen="0"]') return screenEl;
+    return null;
+  };
+  globalThis.localStorage = { getItem: (k) => (k === 'calltag_api_base_url' ? 'https://api.calltag.example' : null) };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    success: true,
+    data: [{
+      agency_name: 'Kanal Uji',
+      service_title: 'Layanan',
+      scope_description: 'Deskripsi',
+      website_url: 'javascript:alert(1)',
+      secondary_url: 'javascript:alert(2)',
+      whatsapp_number: 'javascript:alert(3)',
+      hotline_phone: '159<script>',
+      required_evidence_checklist: ['Bukti 1'],
+    }],
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+  await initOfficialChannelsModule(() => 'https://api.calltag.example', true);
+  assert.match(linkEl.href, /^https:\/\//);
+  assert.doesNotMatch(screenEl.innerHTML, /javascript:/i);
+  assert.doesNotMatch(screenEl.innerHTML, /<script>/i);
+});
+
+test('pengajuan sanggahan pada portal HTTPS menolak API http:// non-aman secara eksplisit', async () => {
+  const el = setup();
+  globalThis.window = { location: { hostname: 'calltag.github.io', protocol: 'https:' } };
+  let fetchCalled = false;
+  globalThis.fetch = async () => { fetchCalled = true; throw new Error('should not call'); };
+  initPhoneLookupModule(() => 'http://localhost:8080');
+  el('dispute-phone-input').value = '+6281200000001';
+  el('dispute-owner-input').value = 'Toko Aman';
+  el('dispute-reason-input').value = 'Nomor usaha resmi';
+  await el('btn-submit-dispute').listeners.click({ preventDefault() {} });
+  assert.equal(fetchCalled, false);
+  assert.match(el('dispute-feedback').innerHTML, /HTTPS/i);
 });
