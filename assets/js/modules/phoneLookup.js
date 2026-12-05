@@ -112,7 +112,7 @@ export function closeAppDownloadDialog(dlg) {
     dlg.classList.remove("is-closing");
     if (dlg.dataset) delete dlg.dataset.closing;
     if (dlg.open) dlg.close();
-  }, 110);
+  }, 200);
 }
 
 function isInsecureApiOnHttps(baseUrl) {

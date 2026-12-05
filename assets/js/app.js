@@ -143,7 +143,7 @@ function smoothScrollToElement(target, sectionId) {
     return;
   }
 
-  const duration = Math.min(540, Math.max(320, Math.abs(delta) * 0.22));
+  const duration = Math.min(1050, Math.max(550, Math.abs(delta) * 0.34));
   const startTime = performance.now();
   let rafId = 0;
 
