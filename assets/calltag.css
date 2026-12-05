@@ -590,3 +590,58 @@
   .nav:not(.is-open) .nav__actions .btn { font-size: 13px; padding-inline: 8px; }
   .hero--collage h1 { font-size: 36px; }
 }
+
+/* Smooth scrolling and micro-animations for popup dialog, drawers, and target sections */
+html:not([data-motion="off"]) { scroll-behavior: smooth; }
+
+@keyframes ct-dialog-in {
+  from { opacity: 0; transform: translateY(14px) scale(.965); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ct-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ct-panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ct-target-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(15 118 110 / .32); }
+  60% { box-shadow: 0 0 0 10px rgb(15 118 110 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(15 118 110 / 0); }
+}
+
+html:not([data-motion="off"]) .ct-dialog[open] {
+  animation: ct-dialog-in 240ms var(--m-ease, cubic-bezier(.2, .8, .2, 1)) both;
+}
+html:not([data-motion="off"]) .ct-dialog[open]::backdrop {
+  animation: ct-backdrop-in 220ms var(--m-ease, cubic-bezier(.2, .8, .2, 1)) both;
+}
+html:not([data-motion="off"]) .ct-dialog.is-closing {
+  opacity: 0;
+  transform: translateY(10px) scale(.97);
+  transition: opacity 170ms var(--m-ease, cubic-bezier(.2, .8, .2, 1)),
+              transform 170ms var(--m-ease, cubic-bezier(.2, .8, .2, 1));
+}
+html:not([data-motion="off"]) .ct-dialog.is-closing::backdrop {
+  opacity: 0;
+  transition: opacity 170ms ease;
+}
+html:not([data-motion="off"]) .ct-drawer:not([hidden]),
+html:not([data-motion="off"]) .ct-detail {
+  animation: ct-panel-in 200ms var(--m-ease, cubic-bezier(.2, .8, .2, 1)) both;
+}
+html:not([data-motion="off"]) .ct-target-flash {
+  animation: ct-target-pulse 720ms var(--m-ease, cubic-bezier(.2, .8, .2, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .ct-dialog[open], .ct-dialog[open]::backdrop, .ct-dialog.is-closing,
+  .ct-drawer:not([hidden]), .ct-detail, .ct-target-flash {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

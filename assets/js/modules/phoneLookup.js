@@ -84,8 +84,35 @@ export function openAppDownloadDialog(e164) {
   }
   const dlg = getElement("app-download-dialog");
   if (dlg && typeof dlg.showModal === "function" && !dlg.open) {
+    dlg.classList?.remove?.("is-closing");
+    if (dlg.dataset) delete dlg.dataset.closing;
     dlg.showModal();
   }
+}
+
+export function closeAppDownloadDialog(dlg) {
+  if (!dlg || typeof dlg.close !== "function" || !dlg.open) return;
+  const canAnimate =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    typeof document !== "undefined" &&
+    document.documentElement?.dataset?.motion !== "off" &&
+    dlg.classList &&
+    typeof dlg.classList.add === "function";
+
+  if (!canAnimate) {
+    dlg.close();
+    return;
+  }
+  if (dlg.dataset?.closing === "1") return;
+  if (dlg.dataset) dlg.dataset.closing = "1";
+  dlg.classList.add("is-closing");
+  window.setTimeout(() => {
+    dlg.classList.remove("is-closing");
+    if (dlg.dataset) delete dlg.dataset.closing;
+    if (dlg.open) dlg.close();
+  }, 170);
 }
 
 function isInsecureApiOnHttps(baseUrl) {
@@ -418,15 +445,15 @@ export function initPhoneLookupModule(getApiBaseUrl) {
 
   const appDialog = getElement("app-download-dialog");
   onClick("app-dialog-close", () => {
-    if (appDialog && typeof appDialog.close === "function") appDialog.close();
+    closeAppDownloadDialog(appDialog);
   });
   onClick("app-dialog-download", () => {
-    if (appDialog && typeof appDialog.close === "function") appDialog.close();
+    closeAppDownloadDialog(appDialog);
   });
   if (appDialog && typeof appDialog.addEventListener === "function") {
     appDialog.addEventListener("click", (e) => {
-      if (e.target === appDialog && typeof appDialog.close === "function") {
-        appDialog.close();
+      if (e.target === appDialog) {
+        closeAppDownloadDialog(appDialog);
       }
     });
   }

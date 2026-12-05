@@ -97,9 +97,126 @@ function initNavScrollSpy() {
   updateCurrent();
 }
 
+let activeScrollCancel = null;
+
+function flashDownloadTarget(sectionId) {
+  if (sectionId !== "unduh") return;
+  const panel = document.querySelector("#unduh .ct-unduh-panel");
+  if (!panel) return;
+  panel.classList.remove("ct-target-flash");
+  void panel.offsetWidth;
+  panel.classList.add("ct-target-flash");
+  window.setTimeout(() => panel.classList.remove("ct-target-flash"), 760);
+}
+
+function smoothScrollToElement(target, sectionId) {
+  const prefersReduced =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionOff = document.documentElement?.dataset?.motion === "off";
+  const topY =
+    sectionId === "top"
+      ? 0
+      : Math.max(
+          0,
+          Math.min(
+            target.getBoundingClientRect().top + window.scrollY,
+            document.documentElement.scrollHeight - window.innerHeight
+          )
+        );
+
+  if (activeScrollCancel) {
+    activeScrollCancel();
+    activeScrollCancel = null;
+  }
+
+  if (prefersReduced || motionOff || typeof window.requestAnimationFrame !== "function") {
+    window.scrollTo(0, topY);
+    flashDownloadTarget(sectionId);
+    return;
+  }
+
+  const startY = window.scrollY;
+  const delta = topY - startY;
+  if (Math.abs(delta) < 4) {
+    flashDownloadTarget(sectionId);
+    return;
+  }
+
+  const duration = Math.min(820, Math.max(480, Math.abs(delta) * 0.35));
+  const startTime = performance.now();
+  let rafId = 0;
+
+  const stopOnUserInput = () => {
+    if (activeScrollCancel) {
+      activeScrollCancel();
+      activeScrollCancel = null;
+    }
+  };
+
+  const cleanup = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener("wheel", stopOnUserInput);
+    window.removeEventListener("touchstart", stopOnUserInput);
+    window.removeEventListener("keydown", stopOnUserInput);
+  };
+
+  activeScrollCancel = cleanup;
+  window.addEventListener("wheel", stopOnUserInput, { passive: true });
+  window.addEventListener("touchstart", stopOnUserInput, { passive: true });
+  window.addEventListener("keydown", stopOnUserInput);
+
+  const easeInOutCubic = (t) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const step = (now) => {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    window.scrollTo(0, startY + delta * easeInOutCubic(progress));
+    if (progress < 1) {
+      rafId = requestAnimationFrame(step);
+    } else {
+      cleanup();
+      activeScrollCancel = null;
+      flashDownloadTarget(sectionId);
+    }
+  };
+
+  rafId = requestAnimationFrame(step);
+}
+
+function initSmoothAnchorScroll() {
+  document.addEventListener("click", (event) => {
+    const link = event.target?.closest?.('a[href^="#"]');
+    if (!link) return;
+    const href = link.getAttribute("href");
+    if (!href || href === "#") return;
+    const sectionId = href.slice(1);
+    const target =
+      sectionId === "top"
+        ? document.getElementById("top") || document.documentElement
+        : document.getElementById(sectionId);
+    if (!target) return;
+
+    event.preventDefault();
+
+    const openNav = document.querySelector(".nav.is-open");
+    if (openNav) {
+      openNav.classList.remove("is-open");
+      openNav.querySelector(".nav__toggle")?.setAttribute("aria-expanded", "false");
+    }
+
+    if (window.history?.pushState && window.location.hash !== href) {
+      window.history.pushState(null, "", href);
+    }
+    smoothScrollToElement(target, sectionId);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initInteractiveSwitches();
   initNavScrollSpy();
+  initSmoothAnchorScroll();
   checkBackendHealth();
 
   initReleaseDownloader();
