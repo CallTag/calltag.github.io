@@ -213,6 +213,10 @@ function initSmoothAnchorScroll() {
       openNav.querySelector(".nav__toggle")?.setAttribute("aria-expanded", "false");
     }
 
+    if (event.detail > 0 && typeof link.blur === "function") {
+      link.blur();
+    }
+
     if (window.history?.pushState && window.location.hash !== href) {
       window.history.pushState(null, "", href);
     }
