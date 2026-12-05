@@ -1,6 +1,6 @@
 /**
  * croot.js - Modular Vanilla JS DOM & HTTP Utility Library
- * Digunakan oleh ekosistem CallTag Indonesia (calltag.github.io)
+ * Digunakan oleh ekosistem CallTag Indonesia (calltag.my.id)
  * Menyediakan fungsi standar manipulasi DOM, event binding, dan HTTP Fetch JSON.
  */
 

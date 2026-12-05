@@ -1,11 +1,12 @@
-# calltag.github.io (Portal Web CallTag Indonesia)
+# calltag.my.id (Portal Web CallTag Indonesia)
 
-Portal web publik dan ruang kerja pencarian nomor untuk ekosistem **CallTag Indonesia**, dibangun di atas sistem desain satu-layar per bagian (`system.css`, `system.js`, `layout/`, `ui/`, `effects/silk-folds/`) serta modul Vanilla JavaScript berbasis `croot.js` di bawah lisensi **GNU GPLv3**.
+Portal web publik dan ruang kerja pencarian nomor untuk ekosistem **CallTag Indonesia**, dihosting via GitHub Pages (`calltag.github.io` → `calltag.my.id`), dibangun di atas sistem desain satu-layar per bagian (`system.css`, `system.js`, `layout/`, `ui/`, `effects/silk-folds/`) serta modul Vanilla JavaScript berbasis `croot.js` di bawah lisensi **GNU GPLv3**.
 
 ## Struktur Direktori Utama
 
 ```text
 calltag.github.io/
+├── CNAME                                # Custom domain GitHub Pages (calltag.my.id)
 ├── index.html                           # Halaman utama CallTag v2 (8 layar + dialog unduh Android)
 ├── privacy.html                         # Kebijakan privasi sinkronisasi kontak & retensi data
 ├── terms.html                           # Ketentuan layanan dan lisensi GNU GPLv3
