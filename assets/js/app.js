@@ -143,7 +143,7 @@ function smoothScrollToElement(target, sectionId) {
     return;
   }
 
-  const duration = Math.min(820, Math.max(480, Math.abs(delta) * 0.35));
+  const duration = Math.min(540, Math.max(320, Math.abs(delta) * 0.22));
   const startTime = performance.now();
   let rafId = 0;
 
@@ -161,18 +161,25 @@ function smoothScrollToElement(target, sectionId) {
     window.removeEventListener("keydown", stopOnUserInput);
   };
 
+  const scrollInstant = (y) => {
+    try {
+      window.scrollTo({ top: y, left: 0, behavior: "instant" });
+    } catch {
+      window.scrollTo(0, y);
+    }
+  };
+
   activeScrollCancel = cleanup;
   window.addEventListener("wheel", stopOnUserInput, { passive: true });
   window.addEventListener("touchstart", stopOnUserInput, { passive: true });
   window.addEventListener("keydown", stopOnUserInput);
 
-  const easeInOutCubic = (t) =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
   const step = (now) => {
-    const elapsed = now - startTime;
+    const elapsed = Math.max(0, now - startTime);
     const progress = Math.min(1, elapsed / duration);
-    window.scrollTo(0, startY + delta * easeInOutCubic(progress));
+    scrollInstant(startY + delta * easeOutCubic(progress));
     if (progress < 1) {
       rafId = requestAnimationFrame(step);
     } else {
@@ -182,7 +189,7 @@ function smoothScrollToElement(target, sectionId) {
     }
   };
 
-  rafId = requestAnimationFrame(step);
+  step(startTime);
 }
 
 function initSmoothAnchorScroll() {

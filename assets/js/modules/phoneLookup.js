@@ -112,7 +112,7 @@ export function closeAppDownloadDialog(dlg) {
     dlg.classList.remove("is-closing");
     if (dlg.dataset) delete dlg.dataset.closing;
     if (dlg.open) dlg.close();
-  }, 170);
+  }, 110);
 }
 
 function isInsecureApiOnHttps(baseUrl) {
@@ -444,11 +444,21 @@ export function initPhoneLookupModule(getApiBaseUrl) {
   });
 
   const appDialog = getElement("app-download-dialog");
+  const appDialogDownload = getElement("app-dialog-download");
   onClick("app-dialog-close", () => {
     closeAppDownloadDialog(appDialog);
   });
   onClick("app-dialog-download", () => {
-    closeAppDownloadDialog(appDialog);
+    const href = appDialogDownload?.getAttribute?.("href") || appDialogDownload?.href || "";
+    if (href.startsWith("#")) {
+      if (appDialog && typeof appDialog.close === "function" && appDialog.open) {
+        appDialog.classList?.remove?.("is-closing");
+        if (appDialog.dataset) delete appDialog.dataset.closing;
+        appDialog.close();
+      }
+    } else {
+      closeAppDownloadDialog(appDialog);
+    }
   });
   if (appDialog && typeof appDialog.addEventListener === "function") {
     appDialog.addEventListener("click", (e) => {
