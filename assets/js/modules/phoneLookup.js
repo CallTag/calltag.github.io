@@ -19,6 +19,7 @@ import {
   escapeHTML,
   getElement,
 } from "../lib/croot.js";
+import { shouldProbeLiveApi } from "../lib/apiConfig.js";
 import {
   detectCarrierContext,
   normalizeToE164,
@@ -66,11 +67,24 @@ function getFriendlyVerifiedLabel(rawLabel) {
     case "OFFICIAL":
       return "Instansi Resmi";
     case "BUSINESS":
-      return "Usaha Terverifikasi";
+      return "Bisnis Resmi";
     case "PUBLIC_SERVICE":
       return "Layanan Publik";
+    case "CAMPUS":
+      return "Layanan Kampus";
     default:
       return rawLabel ? String(rawLabel) : "Resmi";
+  }
+}
+
+export function openAppDownloadDialog(e164) {
+  const phoneEl = getElement("app-dialog-phone");
+  if (phoneEl) {
+    phoneEl.textContent = e164 || "nomor ini";
+  }
+  const dlg = getElement("app-download-dialog");
+  if (dlg && typeof dlg.showModal === "function" && !dlg.open) {
+    dlg.showModal();
   }
 }
 
@@ -165,7 +179,7 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
   const tagChipsHtml =
     rawTags.length > 0
       ? rawTags
-          .slice(0, 6)
+          .slice(0, 12)
           .map(
             (t) =>
               `<span class="ct-tag"><span>#${escapeHTML(
@@ -281,6 +295,11 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
           <ul class="ct-reports">${reportsHtml}</ul>
         </div>
 
+        <div class="ct-app-callout">
+          <span>Variasi tag nama dari buku kontak komunitas hanya tersedia di aplikasi Android.</span>
+          <button type="button" class="ct-inline-link" data-open-app-dialog>Lihat variasi tag nama di Android</button>
+        </div>
+
         <p class="ct-meta">Kirim #Tag baru lewat <a href="#unduh">aplikasi Android CallTag</a>. Pemilik nomor sah dapat mengajukan <button type="button" class="ct-inline-link" data-open-dispute>sanggahan koreksi</button>.</p>
       </div>
     </div>
@@ -289,6 +308,13 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
   setInner("lookup-result-container", html);
   setValue("dispute-phone-input", phoneData.phone_e164);
   markActiveSampleRow(phoneData.phone_e164);
+
+  const openAppBtn = document.querySelector("[data-open-app-dialog]");
+  if (openAppBtn) {
+    openAppBtn.addEventListener("click", () => {
+      openAppDownloadDialog(phoneData.phone_e164);
+    });
+  }
 
   const openDisputeBtn = document.querySelector("[data-open-dispute]");
   if (openDisputeBtn) {
@@ -315,16 +341,13 @@ export async function executePhoneLookup(rawPhoneInput, getApiBaseUrl) {
     `<div class="ct-notice">Memeriksa reputasi nomor <span class="ct-mono">${escapeHTML(e164)}</span>...</div>`
   );
 
-  const shouldFetch =
-    Boolean(localStorage.getItem("calltag_api_base_url")) ||
-    window.location.hostname === "localhost";
-  if (!shouldFetch) {
+  const baseUrl = getApiBaseUrl();
+  if (!shouldProbeLiveApi(baseUrl)) {
     const localRecord = FALLBACK_PHONES[e164] || buildUnknownRecord(e164);
     renderLookupResult(localRecord, localRecord.reports || [], "FALLBACK");
     return;
   }
 
-  const baseUrl = getApiBaseUrl();
   if (isInsecureApiOnHttps(baseUrl)) {
     const localRecord = FALLBACK_PHONES[e164] || buildUnknownRecord(e164);
     renderLookupResult(localRecord, localRecord.reports || [], "FALLBACK");
@@ -366,6 +389,15 @@ function formatDisputeStatusLabel(status) {
 }
 
 export function initPhoneLookupModule(getApiBaseUrl) {
+  const handleManualLookup = () => {
+    const raw = getValue("lookup-phone-input");
+    const e164 = normalizeToE164(raw);
+    executePhoneLookup(raw, getApiBaseUrl);
+    if (e164 && e164.length >= 3) {
+      openAppDownloadDialog(e164);
+    }
+  };
+
   const searchInput = getElement("lookup-phone-input");
   if (searchInput) {
     onInput("lookup-phone-input", (e) => {
@@ -375,14 +407,29 @@ export function initPhoneLookupModule(getApiBaseUrl) {
     searchInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        executePhoneLookup(getValue("lookup-phone-input"), getApiBaseUrl);
+        handleManualLookup();
       }
     });
   }
 
   onClick("btn-run-lookup", () => {
-    executePhoneLookup(getValue("lookup-phone-input"), getApiBaseUrl);
+    handleManualLookup();
   });
+
+  const appDialog = getElement("app-download-dialog");
+  onClick("app-dialog-close", () => {
+    if (appDialog && typeof appDialog.close === "function") appDialog.close();
+  });
+  onClick("app-dialog-download", () => {
+    if (appDialog && typeof appDialog.close === "function") appDialog.close();
+  });
+  if (appDialog && typeof appDialog.addEventListener === "function") {
+    appDialog.addEventListener("click", (e) => {
+      if (e.target === appDialog && typeof appDialog.close === "function") {
+        appDialog.close();
+      }
+    });
+  }
 
   document.querySelectorAll("[data-sample-phone]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -426,7 +473,7 @@ export function initPhoneLookupModule(getApiBaseUrl) {
     if (isInsecureApiOnHttps(baseUrl)) {
       setInner(
         "dispute-feedback",
-        `<div class="ct-notice tier-suspicious">Portal dibuka melalui HTTPS. Atur alamat server API berawalan <span class="ct-mono">https://</span> pada tombol <strong>Server API</strong> terlebih dahulu.</div>`
+        `<div class="ct-notice tier-suspicious">Portal dibuka melalui HTTPS. Layanan sanggahan memerlukan server API berawalan <span class="ct-mono">https://</span> yang aktif.</div>`
       );
       return;
     }
@@ -492,7 +539,7 @@ export function initPhoneLookupModule(getApiBaseUrl) {
     if (isInsecureApiOnHttps(baseUrl)) {
       setInner(
         "dispute-track-result",
-        `<div class="ct-notice tier-suspicious">Portal dibuka melalui HTTPS. Atur server API berawalan <span class="ct-mono">https://</span> pada menu <strong>Server API</strong>.</div>`
+        `<div class="ct-notice tier-suspicious">Portal dibuka melalui HTTPS. Layanan sanggahan memerlukan server API berawalan <span class="ct-mono">https://</span> yang aktif.</div>`
       );
       return;
     }

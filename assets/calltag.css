@@ -360,6 +360,27 @@
 .ct-drawer-divider { padding-top: 12px; border-top: 1px solid var(--u-line); }
 .ct-verified-meta { margin-top: 8px; font-size: 13px; color: #0f625b; }
 .ct-verified-meta a { color: #0f625b; font-weight: 500; }
+.ct-app-callout {
+  margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+  background: #edf5f1; border: 1px solid #cce0d8;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 13px; color: #173d37; line-height: 1.45;
+}
+.ct-dialog {
+  width: min(460px, calc(100vw - 32px)); padding: 0; border: 1px solid rgb(0 0 0 / .14);
+  border-radius: 16px; background: #ffffff; color: #14181a;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / .45);
+}
+.ct-dialog::backdrop { background: rgb(20 24 26 / .56); backdrop-filter: blur(2px); }
+.ct-dialog__body { padding: 24px; display: grid; gap: 12px; text-align: left; }
+.ct-dialog__body h3 { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 1.25; color: #14181a; }
+.ct-dialog__phone {
+  margin: 0; justify-self: start; padding: 4px 10px; border-radius: 99px;
+  background: #e5f2ef; color: #0f625b; font-size: 14px; font-weight: 500;
+}
+.ct-dialog__desc { margin: 0; font-size: 15px; line-height: 1.55; color: #484f4a; }
+.ct-dialog__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.ct-dialog__actions .btn { flex: 1 1 180px; justify-content: center; text-align: center; }
 .ct-inline-link { border: 0; padding: 0; background: none; color: #0f625b; font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
 .ct-dispute-ticket { display: grid; gap: 4px; overflow-wrap: anywhere; }
 .app.ui { margin-top: 32px; box-shadow: 0 12px 40px -28px #20383255; border-radius: 16px; }

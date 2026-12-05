@@ -7,6 +7,7 @@ import { initOfficialChannelsModule } from '../assets/js/modules/officialChannel
 import { initPublicStatsModule } from '../assets/js/modules/publicStats.js';
 import { initReleaseDownloader } from '../assets/js/modules/releaseDownloader.js';
 import { executePhoneLookup, initPhoneLookupModule } from '../assets/js/modules/phoneLookup.js';
+import { shouldProbeLiveApi } from '../assets/js/lib/apiConfig.js';
 import { CALL_TYPES, SCAM_CATEGORIES, normalizeToE164 } from '../assets/js/utils/phone.js';
 
 const indexHtml = fs.readFileSync(
@@ -25,11 +26,14 @@ function setup() {
     'local-emergency-grid', 'national-emergency-grid', 'local-emergency-count', 'emergency-province-select', 'emergency-city-search',
     'stat-indexed-phones', 'stat-scam-blocked', 'stat-community-reports', 'stat-source-badge', 'taxonomy-distribution-grid',
     'apk-release-tag', 'apk-release-meta', 'apk-release-status-pill', 'btn-download-apk', 'link-github-releases',
+    'app-download-dialog', 'app-dialog-phone', 'app-dialog-close', 'app-dialog-download',
   ];
   for (const id of ids) elements.set(id, {
-    value: '', textContent: '', innerHTML: '', hidden: false, disabled: false, listeners: {},
+    value: '', textContent: '', innerHTML: '', hidden: false, disabled: false, open: false, listeners: {},
     classList: { add() {}, remove() {}, toggle() {} },
     addEventListener(type, callback) { this.listeners[type] = callback; },
+    showModal() { this.open = true; },
+    close() { this.open = false; },
   });
   globalThis.document = {
     getElementById: id => elements.get(id) || null,
@@ -323,4 +327,51 @@ test('pengajuan sanggahan pada portal HTTPS menolak API http:// non-aman secara 
   await el('btn-submit-dispute').listeners.click({ preventDefault() {} });
   assert.equal(fetchCalled, false);
   assert.match(el('dispute-feedback').innerHTML, /HTTPS/i);
+});
+
+test('shouldProbeLiveApi otomatis aktif untuk URL produksi HTTPS tanpa localStorage dan menolak localhost default di host publik', () => {
+  setup();
+  globalThis.window = { location: { hostname: 'calltag.github.io', protocol: 'https:' } };
+  assert.equal(shouldProbeLiveApi('http://localhost:8080'), false);
+  assert.equal(shouldProbeLiveApi('https://api.calltag.example'), true);
+});
+
+test('phoneLookup memetakan label CAMPUS ke Layanan Kampus, menampilkan callout Android, dan membuka dialog unduh saat cek manual', async () => {
+  const el = setup();
+  globalThis.localStorage = { getItem: (k) => (k === 'calltag_api_base_url' ? 'https://api.calltag.example' : null) };
+  globalThis.window = { location: { hostname: 'calltag.github.io', protocol: 'https:' } };
+  globalThis.fetch = async (url) => {
+    if (url.includes('/reports')) {
+      return new Response(JSON.stringify({ success: true, data: { reports: [] } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({
+      success: true,
+      data: {
+        found: true,
+        phone_e164: '+62222500989',
+        reputation_level: 'CLEAN',
+        risk_score: 0,
+        is_whitelisted_verified: true,
+        verified_label: 'CAMPUS',
+        verified_source_url: 'https://kampus.example',
+        verified_at: '2026-12-05T00:00:00Z',
+        top_community_label: 'BAAK Kampus',
+      },
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+
+  initPhoneLookupModule(() => 'https://api.calltag.example');
+  el('lookup-phone-input').value = '0222500989';
+  await el('btn-run-lookup').listeners.click();
+  await new Promise((r) => setTimeout(r, 20));
+
+  assert.equal(el('app-download-dialog').open, true);
+  assert.equal(el('app-dialog-phone').textContent, '+62222500989');
+  const html = el('lookup-result-container').innerHTML;
+  assert.match(html, /Layanan Kampus/);
+  assert.doesNotMatch(html, /\(CAMPUS\)/);
+  assert.match(html, /data-open-app-dialog/);
+
+  el('app-dialog-close').listeners.click();
+  assert.equal(el('app-download-dialog').open, false);
 });

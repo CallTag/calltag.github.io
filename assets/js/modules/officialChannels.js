@@ -3,6 +3,7 @@
  */
 
 import { getJSON, setText, escapeHTML } from "../lib/croot.js";
+import { shouldProbeLiveApi } from "../lib/apiConfig.js";
 import { buildWhatsAppUrl } from "../utils/phone.js";
 import { FALLBACK_OFFICIAL_CHANNELS } from "../data/fallbackData.js";
 
@@ -126,13 +127,9 @@ function renderOfficialChannels(channelsList, sourceMode) {
 export async function initOfficialChannelsModule(getApiBaseUrl, force = false) {
   renderOfficialChannels(FALLBACK_OFFICIAL_CHANNELS, "FALLBACK");
 
-  const shouldFetch =
-    force ||
-    Boolean(localStorage.getItem("calltag_api_base_url")) ||
-    window.location.hostname === "localhost";
-  if (!shouldFetch) return;
-
   const baseUrl = getApiBaseUrl();
+  if (!force && !shouldProbeLiveApi(baseUrl)) return;
+
   const res = await getJSON(`${baseUrl}/api/v1/official-channels`, { timeoutMs: 3000 });
 
   if (res.ok && res.data) {

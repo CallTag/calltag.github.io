@@ -5,42 +5,29 @@
 import {
   getJSON,
   getValue,
-  setValue,
   onClick,
   getElement,
 } from "./lib/croot.js";
+import { getApiBaseUrl, shouldProbeLiveApi } from "./lib/apiConfig.js";
 import { initReleaseDownloader } from "./modules/releaseDownloader.js";
 import { initPhoneLookupModule, executePhoneLookup } from "./modules/phoneLookup.js";
 import { initPublicStatsModule } from "./modules/publicStats.js";
 import { initEmergencyDirectoryModule } from "./modules/emergencyDirectory.js";
 import { initOfficialChannelsModule } from "./modules/officialChannels.js";
 
-const DEFAULT_API_BASE_URL = "http://localhost:8080";
-
-export function getApiBaseUrl() {
-  const saved = localStorage.getItem("calltag_api_base_url");
-  const raw = (saved || DEFAULT_API_BASE_URL).trim();
-  return raw.replace(/\/+$/, "");
-}
-
-export function shouldProbeLiveApi() {
-  return (
-    Boolean(localStorage.getItem("calltag_api_base_url")) ||
-    window.location.hostname === "localhost"
-  );
-}
+export { getApiBaseUrl, shouldProbeLiveApi };
 
 async function checkBackendHealth(force = false) {
   const statusEl = getElement("backend-connection-pill");
   if (!statusEl) return;
 
-  if (!force && !shouldProbeLiveApi()) {
+  const baseUrl = getApiBaseUrl();
+  if (!force && !shouldProbeLiveApi(baseUrl)) {
     statusEl.dataset.state = "open";
     statusEl.textContent = "Mode data lokal";
     return;
   }
 
-  const baseUrl = getApiBaseUrl();
   statusEl.dataset.state = "work";
   statusEl.textContent = "Menghubungkan";
 
@@ -52,61 +39,6 @@ async function checkBackendHealth(force = false) {
     statusEl.dataset.state = "open";
     statusEl.textContent = "Mode data lokal";
   }
-}
-
-function initConfigBar() {
-  const currentApi = getApiBaseUrl();
-  const currentOwner = localStorage.getItem("calltag_gh_owner") || "CallTag";
-
-  setValue("config-api-url-input", currentApi);
-  setValue("config-gh-owner-input", currentOwner);
-
-  onClick("btn-toggle-config-bar", () => {
-    const bar = getElement("api-config-bar");
-    if (!bar) return;
-    bar.hidden = !bar.hidden;
-  });
-
-  onClick("btn-save-config", async () => {
-    const rawNextApi =
-      getValue("config-api-url-input").trim().replace(/\/+$/, "") || DEFAULT_API_BASE_URL;
-    let parsedUrl;
-    try {
-      parsedUrl = new URL(rawNextApi);
-    } catch (_) {
-      parsedUrl = null;
-    }
-    const isHttpsPage = window.location.protocol === "https:";
-    if (
-      !parsedUrl ||
-      (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") ||
-      (isHttpsPage && parsedUrl.protocol !== "https:")
-    ) {
-      const statusEl = getElement("backend-connection-pill");
-      if (statusEl) {
-        statusEl.dataset.state = "open";
-        statusEl.textContent = isHttpsPage ? "Wajib URL https://" : "URL API tidak valid";
-      }
-      return;
-    }
-    const nextApi = parsedUrl.href.replace(/\/+$/, "");
-    const nextOwner = getValue("config-gh-owner-input").trim() || "CallTag";
-
-    localStorage.setItem("calltag_api_base_url", nextApi);
-    localStorage.setItem("calltag_gh_owner", nextOwner);
-
-    const bar = getElement("api-config-bar");
-    if (bar) bar.hidden = true;
-
-    await checkBackendHealth(true);
-    await Promise.all([
-      initReleaseDownloader(nextOwner),
-      getValue("lookup-phone-input").trim() ? executePhoneLookup(getValue("lookup-phone-input"), getApiBaseUrl) : Promise.resolve(),
-      initPublicStatsModule(getApiBaseUrl, true),
-      initEmergencyDirectoryModule(getApiBaseUrl),
-      initOfficialChannelsModule(getApiBaseUrl, true),
-    ]);
-  });
 }
 
 function initInteractiveSwitches() {
@@ -166,7 +98,6 @@ function initNavScrollSpy() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  initConfigBar();
   initInteractiveSwitches();
   initNavScrollSpy();
   checkBackendHealth();

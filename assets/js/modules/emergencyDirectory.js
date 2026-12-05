@@ -13,6 +13,7 @@ import {
   getElement,
 } from "../lib/croot.js";
 import { CAPABILITY_LABELS, buildWhatsAppUrl } from "../utils/phone.js";
+import { shouldProbeLiveApi } from "../lib/apiConfig.js";
 import { FALLBACK_NATIONAL_EMERGENCY, FALLBACK_LOCAL_EMERGENCY } from "../data/fallbackData.js";
 
 let allLocalUnits = [...FALLBACK_LOCAL_EMERGENCY];
@@ -207,11 +208,7 @@ export async function initEmergencyDirectoryModule(getApiBaseUrl, force = false)
     });
   });
 
-  const shouldFetch =
-    force ||
-    Boolean(localStorage.getItem("calltag_api_base_url")) ||
-    window.location.hostname === "localhost";
-  if (!shouldFetch) {
+  if (!force && !shouldProbeLiveApi(baseUrl)) {
     setText("emergency-source-badge", "Direktori lokal");
     return;
   }

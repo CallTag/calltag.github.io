@@ -61,6 +61,7 @@ export async function initReleaseDownloader(customOwner = null) {
   )}/releases`;
 
   const downloadBtn = getElement("btn-download-apk");
+  const dialogDownloadBtn = getElement("app-dialog-download");
   const fallbackLink = getElement("link-github-releases");
   if (fallbackLink) {
     fallbackLink.href = releasesPageUrl;
@@ -97,6 +98,9 @@ export async function initReleaseDownloader(customOwner = null) {
       downloadBtn.href = apkDownloadUrl;
       downloadBtn.setAttribute("data-release-tag", tagName);
       downloadBtn.textContent = apkAsset ? "Unduh APK CallTag" : "Buka unduhan GitHub";
+    }
+    if (dialogDownloadBtn && apkAsset) {
+      dialogDownloadBtn.href = apkDownloadUrl;
     }
 
     const badgeStatus = getElement("apk-release-status-pill");

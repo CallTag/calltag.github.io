@@ -4,6 +4,7 @@
  */
 
 import { getJSON, setInner, setText, escapeHTML } from "../lib/croot.js";
+import { shouldProbeLiveApi } from "../lib/apiConfig.js";
 import { SCAM_CATEGORIES } from "../utils/phone.js";
 
 const TAXONOMY_ORDER = [
@@ -120,13 +121,9 @@ function renderLiveStats(statsData) {
 export async function initPublicStatsModule(getApiBaseUrl, force = false) {
   renderUnavailableStats();
 
-  const shouldFetch =
-    force ||
-    Boolean(localStorage.getItem("calltag_api_base_url")) ||
-    window.location.hostname === "localhost";
-  if (!shouldFetch) return;
-
   const baseUrl = getApiBaseUrl();
+  if (!force && !shouldProbeLiveApi(baseUrl)) return;
+
   const res = await getJSON(`${baseUrl}/api/v1/stats/public`, { timeoutMs: 3000 });
 
   if (res.ok && res.data && res.data.success !== false) {
