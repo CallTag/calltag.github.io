@@ -45,8 +45,8 @@
       </div>
       <div class="faq">
         <div class="faq__item">
-          <h3>Tanpa pengunggahan buku kontak</h3>
-          <p>Aplikasi Android maupun portal web CallTag tidak pernah membaca, menyalin, atau mengunggah daftar buku telepon pengguna ke server mana pun.</p>
+          <h3>Sinkronisasi tag nama kontak berbasis persetujuan</h3>
+          <p>Pada aplikasi Android, CallTag meminta persetujuan eksplisit serta izin <code class="ct-mono">READ_CONTACTS</code> sebelum menyinkronkan pasangan nomor telepon dan nama tampilan kontak ke koleksi <code class="ct-mono">contact_tags</code> untuk membantu pengguna lain yang masuk mengenali penelepon asing. CallTag tidak pernah membaca atau mengunggah foto kontak, alamat email, catatan pribadi, pesan SMS, maupun rekaman panggilan. Entri dengan format tidak valid atau berisi pola sensitif (email/NIK/rekening) otomatis dilewati, tidak memengaruhi skor spam, hanya ditampilkan kepada pengguna aplikasi yang login, serta dapat dinonaktifkan atau dihapus seluruhnya kapan saja melalui menu Akun maupun endpoint <code class="ct-mono">DELETE /api/v1/contacts/sync</code>. Jika pengguna hanya memberikan izin kontak untuk pemfilteran lokal (mode Anti Asal Nelpon / Mode Fokus Kuliah), pengecekan kontak berjalan langsung di perangkat.</p>
         </div>
         <div class="faq__item">
           <h3>Bukti pada laporan gangguan atau penipuan dan retensi otomatis</h3>
@@ -58,7 +58,7 @@
         </div>
         <div class="faq__item">
           <h3>Autentikasi akun, hak hapus, dan sanggahan</h3>
-          <p>Masuk akun pada aplikasi Android bersifat opsional menggunakan Google Sign-In (menyimpan nama tampilan, alamat email, dan pengenal akun Google untuk pengelolaan sesi dan kuota pelaporan). Pengguna terdaftar dapat meminta penghapusan akun melalui aplikasi (<code class="ct-mono">DELETE /api/v1/me</code>) yang mencabut sesi, menghapus data akun serta lampiran bukti di server maupun perangkat, dan menganonimkan laporan agregat. Pemilik nomor sah dapat mengajukan sanggahan koreksi kapan saja. Lihat juga <a href="terms.html">Ketentuan Layanan</a>.</p>
+          <p>Masuk akun pada aplikasi Android menggunakan Google Sign-In (menyimpan nama tampilan, alamat email, dan pengenal akun Google untuk pengelolaan sesi, kuota pelaporan, dan sinkronisasi tag kontak komunitas). Pengguna terdaftar dapat mencabut sinkronisasi kontak (<code class="ct-mono">DELETE /api/v1/contacts/sync</code>) atau meminta penghapusan akun penuh melalui aplikasi (<code class="ct-mono">DELETE /api/v1/me</code>) yang mencabut sesi, menghapus data akun, seluruh kontribusi <code class="ct-mono">contact_tags</code>, serta lampiran bukti di server maupun perangkat, dan menganonimkan laporan agregat. Pemilik nomor sah dapat mengajukan sanggahan koreksi kapan saja yang sekaligus menyembunyikan dan mengunci tag kontak pada nomor tersebut. Lihat juga <a href="terms.html">Ketentuan Layanan</a>.</p>
         </div>
       </div>
     </div>
