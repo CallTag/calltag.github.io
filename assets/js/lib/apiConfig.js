@@ -2,7 +2,7 @@
  * apiConfig.js - Konfigurasi terpusat alamat REST API CallTag
  */
 
-export const DEFAULT_API_BASE_URL = "http://localhost:8080";
+export const DEFAULT_API_BASE_URL = "https://api.calltag.my.id";
 
 export function isLocalhostApiUrl(url) {
   return /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(String(url || "").trim());
