@@ -12,3 +12,11 @@ output
 docs/verification/consistency/**/**/*.jpg
 docs/verification/consistency-final/**/*.jpg
 docs/verification/consistency-targeted/**/*.jpg
+
+# Local private notes & secrets (never commit)
+.env
+.env.*
+!.env.example
+*.local.md
+*.private.md
+*secret*.md
