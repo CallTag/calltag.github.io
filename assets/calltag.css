@@ -321,7 +321,7 @@
   --ground-ink: #173d37;
   --display-weight: 500;
 }
-.ct-brand-mark { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--p-action); color: white; font: 500 24px/1 var(--font-mono); }
+.ct-brand-mark { display: block; width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
 .nav__logo { gap: 8px; font-weight: 600; letter-spacing: -.04em; }
 .skip-link { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .skip-link:focus { width: auto; height: auto; clip-path: none; z-index: 100; padding: 12px; background: white; color: var(--p-ink); }
@@ -498,7 +498,7 @@
   :root { --gut: 24px; --padt: 96px; --padb: 48px; --hgap: 32px; --hpadb: 24px; --t-h2: 30px; --t-h3: 22px; }
   .nav__bar { gap: 8px; }
   .nav__logo { font-size: 20px; }
-  .ct-brand-mark { width: 24px; height: 28px; font-size: 22px; }
+  .ct-brand-mark { width: 26px; height: 26px; }
   .nav:not(.is-open) .nav__actions .btn { height: 44px; padding-inline: 12px; font-size: 13px; }
   .hero--collage h1 { font-size: 40px; max-width: 15ch; line-height: 1.08; }
   .hero__text > * + * { margin-top: 16px; }
