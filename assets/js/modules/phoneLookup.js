@@ -352,6 +352,38 @@ function renderLookupResult(phoneData, reportsList, sourceMode) {
   }
 }
 
+function renderAppOnlyLookupGate(e164) {
+  const safePhone = escapeHTML(e164 || "+62");
+  const html = `
+    <div class="ct-detail tier-neutral">
+      <div class="ct-detail__bar">
+        <span class="ct-badge">Khusus Aplikasi Android</span>
+        <span class="ct-meta ct-mono">${safePhone}</span>
+      </div>
+      <div class="ct-detail__main">
+        <div class="ct-caller">
+          <div class="ct-caller__title">Cek nomor hanya di aplikasi Android</div>
+          <p class="ct-dialog__phone ct-mono" style="margin-top: 8px;">${safePhone}</p>
+          <p class="ct-advice" style="margin-top: 10px;">Untuk melihat reputasi spam, variasi tag nama kontak komunitas, Caller ID otomatis, dan blokir panggilan berisiko, pasang aplikasi CallTag di Android.</p>
+          <div style="margin-top: 14px;">
+            <a class="btn btn--primary" href="#unduh">Unduh APK CallTag</a>
+          </div>
+          <p class="ct-meta" style="margin-top: 12px;">Pemilik nomor sah tetap dapat mengajukan <button type="button" class="ct-inline-link" data-open-dispute>sanggahan koreksi</button>.</p>
+        </div>
+      </div>
+    </div>
+  `;
+  setInner("lookup-result-container", html);
+
+  const openDisputeBtn = document.querySelector("[data-open-dispute]");
+  if (openDisputeBtn) {
+    openDisputeBtn.addEventListener("click", () => {
+      show("dispute-panel");
+      setValue("dispute-phone-input", e164);
+    });
+  }
+}
+
 export async function executePhoneLookup(rawPhoneInput, getApiBaseUrl) {
   const e164 = normalizeToE164(rawPhoneInput);
   if (!e164 || e164.length < 3) {
@@ -419,10 +451,16 @@ export function initPhoneLookupModule(getApiBaseUrl) {
   const handleManualLookup = () => {
     const raw = getValue("lookup-phone-input");
     const e164 = normalizeToE164(raw);
-    executePhoneLookup(raw, getApiBaseUrl);
-    if (e164 && e164.length >= 3) {
-      openAppDownloadDialog(e164);
+    if (!e164 || e164.length < 3) {
+      setInner(
+        "lookup-result-container",
+        `<div class="ct-notice tier-suspicious">Masukkan nomor telepon Indonesia yang valid seperti <span class="ct-mono">081299887766</span>.</div>`
+      );
+      return;
     }
+    setText("normalized-e164-preview", e164);
+    renderAppOnlyLookupGate(e164);
+    openAppDownloadDialog(e164);
   };
 
   const searchInput = getElement("lookup-phone-input");
@@ -471,9 +509,11 @@ export function initPhoneLookupModule(getApiBaseUrl) {
   document.querySelectorAll("[data-sample-phone]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const sample = btn.getAttribute("data-sample-phone");
+      const e164 = normalizeToE164(sample);
       setValue("lookup-phone-input", sample);
-      setText("normalized-e164-preview", normalizeToE164(sample));
-      executePhoneLookup(sample, getApiBaseUrl);
+      setText("normalized-e164-preview", e164);
+      renderAppOnlyLookupGate(e164);
+      openAppDownloadDialog(e164);
     });
   });
 
@@ -613,6 +653,6 @@ export function initPhoneLookupModule(getApiBaseUrl) {
 
   setInner(
     "lookup-result-container",
-    `<div class="ct-notice tier-neutral"><strong>Kenali nomor sebelum merespons.</strong><p>Masukkan nomor telepon untuk memeriksa laporan komunitas. Hasil akan muncul di sini.</p></div>`
+    `<div class="ct-notice tier-neutral"><strong>Cek nomor hanya di aplikasi Android.</strong><p>Masukkan nomor telepon untuk mengunduh aplikasi CallTag Android dan melihat reputasi serta variasi tag nama komunitas secara gratis.</p></div>`
   );
 }

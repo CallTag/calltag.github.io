@@ -124,7 +124,7 @@ export async function initPublicStatsModule(getApiBaseUrl, force = false) {
   const baseUrl = getApiBaseUrl();
   if (!force && !shouldProbeLiveApi(baseUrl)) return;
 
-  const res = await getJSON(`${baseUrl}/api/v1/stats/public`, { timeoutMs: 3000 });
+  const res = await getJSON(`${baseUrl}/api/v1/stats/public`, { timeoutMs: 8000 });
 
   if (res.ok && res.data && res.data.success !== false) {
     const payload = res.data.data || res.data;

@@ -31,7 +31,7 @@ async function checkBackendHealth(force = false) {
   statusEl.dataset.state = "work";
   statusEl.textContent = "Menghubungkan";
 
-  const res = await getJSON(`${baseUrl}/health`, { timeoutMs: 2200 });
+  const res = await getJSON(`${baseUrl}/health`, { timeoutMs: 8000 });
   if (res.ok) {
     statusEl.dataset.state = "done";
     statusEl.textContent = "API Aktif";

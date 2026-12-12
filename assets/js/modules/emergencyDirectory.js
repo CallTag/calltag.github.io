@@ -214,8 +214,8 @@ export async function initEmergencyDirectoryModule(getApiBaseUrl, force = false)
   }
 
   const [natRes, locRes] = await Promise.all([
-    getJSON(`${baseUrl}/api/v1/emergency/national`, { timeoutMs: 3000 }),
-    getJSON(`${baseUrl}/api/v1/emergency/local`, { timeoutMs: 3000 }),
+    getJSON(`${baseUrl}/api/v1/emergency/national`, { timeoutMs: 8000 }),
+    getJSON(`${baseUrl}/api/v1/emergency/local`, { timeoutMs: 8000 }),
   ]);
 
   if (natRes.ok && natRes.data) {

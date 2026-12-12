@@ -130,7 +130,7 @@ export async function initOfficialChannelsModule(getApiBaseUrl, force = false) {
   const baseUrl = getApiBaseUrl();
   if (!force && !shouldProbeLiveApi(baseUrl)) return;
 
-  const res = await getJSON(`${baseUrl}/api/v1/official-channels`, { timeoutMs: 3000 });
+  const res = await getJSON(`${baseUrl}/api/v1/official-channels`, { timeoutMs: 8000 });
 
   if (res.ok && res.data) {
     const channels = res.data.data || res.data.channels || res.data;

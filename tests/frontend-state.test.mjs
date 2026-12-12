@@ -336,28 +336,14 @@ test('shouldProbeLiveApi otomatis aktif untuk URL produksi HTTPS tanpa localStor
   assert.equal(shouldProbeLiveApi('https://api.calltag.example'), true);
 });
 
-test('phoneLookup memetakan label CAMPUS ke Layanan Kampus, menampilkan callout Android, dan membuka dialog unduh saat cek manual', async () => {
+test('cek nomor manual di web membuka gate Android-only & dialog unduh tanpa memanggil API lookup atau menampilkan hasil di belakang dialog', async () => {
   const el = setup();
   globalThis.localStorage = { getItem: (k) => (k === 'calltag_api_base_url' ? 'https://api.calltag.example' : null) };
   globalThis.window = { location: { hostname: 'calltag.github.io', protocol: 'https:' } };
+  let phoneFetchCalled = false;
   globalThis.fetch = async (url) => {
-    if (url.includes('/reports')) {
-      return new Response(JSON.stringify({ success: true, data: { reports: [] } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
-    return new Response(JSON.stringify({
-      success: true,
-      data: {
-        found: true,
-        phone_e164: '+62222500989',
-        reputation_level: 'CLEAN',
-        risk_score: 0,
-        is_whitelisted_verified: true,
-        verified_label: 'CAMPUS',
-        verified_source_url: 'https://kampus.example',
-        verified_at: '2026-12-05T00:00:00Z',
-        top_community_label: 'BAAK Kampus',
-      },
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    if (String(url).includes('/api/v1/phones/')) phoneFetchCalled = true;
+    throw new Error(`Unexpected fetch ${url}`);
   };
 
   initPhoneLookupModule(() => 'https://api.calltag.example');
@@ -365,12 +351,17 @@ test('phoneLookup memetakan label CAMPUS ke Layanan Kampus, menampilkan callout 
   await el('btn-run-lookup').listeners.click();
   await new Promise((r) => setTimeout(r, 20));
 
+  assert.equal(phoneFetchCalled, false);
   assert.equal(el('app-download-dialog').open, true);
   assert.equal(el('app-dialog-phone').textContent, '+62222500989');
+  assert.doesNotMatch(indexHtml, /Lihat ringkasan di web/);
+
   const html = el('lookup-result-container').innerHTML;
-  assert.match(html, /Layanan Kampus/);
-  assert.doesNotMatch(html, /\(CAMPUS\)/);
-  assert.match(html, /data-open-app-dialog/);
+  assert.match(html, /Khusus Aplikasi Android/);
+  assert.match(html, /#unduh/);
+  assert.match(html, /\+62222500989/);
+  assert.match(html, /data-open-dispute/);
+  assert.doesNotMatch(html, /Belum ada data|BAAK Kampus|skor|ct-metrics/i);
 
   el('app-dialog-close').listeners.click();
   assert.equal(el('app-download-dialog').open, false);
