@@ -2,7 +2,7 @@
  * releaseDownloader.js - Pengunduh APK Android Dinamis dari GitHub Releases
  */
 
-import { getJSON, setText, setInner, getElement, escapeHTML } from "../lib/croot.js";
+import { getJSON, setText, getElement } from "../lib/croot.js";
 
 const DEFAULT_GITHUB_OWNER = "CallTag";
 const DEFAULT_GITHUB_REPO = "CallTag";
@@ -79,7 +79,6 @@ export async function initReleaseDownloader(customOwner = null) {
     const tagName = release.tag_name;
     const assets = Array.isArray(release.assets) ? release.assets : [];
     const apkAsset = assets.find((a) => a.name && a.name.toLowerCase().endsWith(".apk"));
-    const aabAsset = assets.find((a) => a.name && a.name.toLowerCase().endsWith(".aab"));
 
     const apkDownloadUrl = safeHttpsUrl(
       apkAsset ? apkAsset.browser_download_url : release.html_url,
@@ -107,18 +106,6 @@ export async function initReleaseDownloader(customOwner = null) {
     if (badgeStatus) {
       badgeStatus.className = "ct-badge tier-clean";
       badgeStatus.textContent = apkAsset ? "Siap diunduh" : "Lihat rilis";
-    }
-
-    if (aabAsset) {
-      const aabUrl = safeHttpsUrl(aabAsset.browser_download_url, "");
-      if (aabUrl) {
-        setInner(
-          "apk-extra-assets",
-          `<a href="${escapeHTML(
-            aabUrl
-          )}" target="_blank" rel="noopener" class="ct-mini-btn ct-mini-btn--ghost">Unduh Paket AAB</a>`
-        );
-      }
     }
   } else {
     renderReleaseLink(downloadBtn, releasesPageUrl);

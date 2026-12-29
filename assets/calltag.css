@@ -1755,14 +1755,6 @@ button, input, select, textarea {
   margin-top: 22px;
 }
 
-.ct-extra-assets {
-  margin-top: 10px;
-}
-
-.ct-extra-assets:empty {
-  display: none;
-}
-
 .ct-spec-lines {
   list-style: none;
   margin: 24px 0 0;
