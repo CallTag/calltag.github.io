@@ -45,8 +45,19 @@ calltag.github.io/
 
 1. `GET https://api.github.com/repos/CallTag/CallTag/releases/latest` (Pengunduh rilis APK dinamis)
 2. `GET /health` (Pemeriksaan status koneksi server Go `gocroot`)
-3. `GET /api/v1/phones/{e164}` dan `GET /api/v1/phones/{e164}/reports` (Pencarian reputasi spam & nomor resmi/kampus; variasi tag kontak komunitas dikunci khusus pengguna login di Android)
+3. `GET /api/v1/phones/{e164}` dan `GET /api/v1/phones/{e164}/reports` (Pencarian reputasi spam & nomor resmi terverifikasi; variasi tag kontak komunitas dikunci khusus pengguna login di Android)
 4. `POST /api/v1/disputes` dan `GET /api/v1/disputes/{id}` (Pengajuan & pelacakan sanggahan pemilik nomor)
 5. `GET /api/v1/stats/public` (Distribusi 6 taksonomi ancaman telepon Indonesia)
 6. `GET /api/v1/emergency/national` dan `GET /api/v1/emergency/local` (Direktori darurat nasional 112/113 dan posko daerah)
 7. `GET /api/v1/official-channels` (Panduan 5 kanal resmi: AduanNomor.id, IASC OJK, Satgas PASTI 157, Patroli Siber Polri, dan SP4N LAPOR)
+
+## Menjalankan & Menguji Lokal
+
+```bash
+# Pratinjau portal web di http://localhost:8082
+python3 -m http.server 8082
+
+# Jalankan seluruh unit test portal web
+node --test tests/*.mjs
+```
+
