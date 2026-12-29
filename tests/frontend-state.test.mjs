@@ -366,3 +366,16 @@ test('cek nomor manual di web membuka gate Android-only & dialog unduh tanpa mem
   el('app-dialog-close').listeners.click();
   assert.equal(el('app-download-dialog').open, false);
 });
+
+test('halaman HTML publik bebas istilah kampus usang dan semua aset lokal tersedia', () => {
+  const pages = ['index.html', 'privacy.html', 'terms.html'];
+  for (const page of pages) {
+    const html = fs.readFileSync(path.resolve(import.meta.dirname, '..', page), 'utf8');
+    assert.doesNotMatch(html, /\b(kampus|mahasiswa|BAAK)\b/i, `Terdapat teks kampus usang di ${page}`);
+    for (const match of html.matchAll(/(?:href|src)="(assets\/[^"]+)"/g)) {
+      const assetPath = path.resolve(import.meta.dirname, '..', match[1]);
+      assert.ok(fs.existsSync(assetPath), `Aset tidak ditemukan: ${match[1]} pada ${page}`);
+    }
+  }
+});
+
